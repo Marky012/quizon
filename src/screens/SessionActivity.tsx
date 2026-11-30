@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ConfettiBurst } from '@/components/ConfettiBurst'
-import { PawGlyph, StarGlyph } from '@/components/LessonParts'
+import { CheckGlyph, PawGlyph, StarGlyph } from '@/components/LessonParts'
 import { PupAvatar } from '@/components/PupAvatar'
+import { SessionActivityFallback } from '@/components/RouteFallback'
 import { ProgressBar, ScreenFrame } from '@/components/ScreenFrame'
+import { StateFeedback } from '@/components/StateFeedback'
 import { SessionHintSheet } from '@/components/session/SessionHintSheet'
 import { SessionStepView } from '@/components/session/SessionStepView'
 import { PUP_BY_ID } from '@/content/manifest'
@@ -38,6 +40,13 @@ const NEXT_STAGE: Record<SessionStageId, SessionStageId | null> = {
   hard: null,
 }
 
+const PREREQ_STAGE: Record<SessionStageId, { id: SessionStageId; label: string } | null> = {
+  discussion: null,
+  easy: { id: 'discussion', label: 'Discussion' },
+  medium: { id: 'easy', label: 'Easy Level' },
+  hard: { id: 'medium', label: 'Medium Level' },
+}
+
 export function SessionActivity() {
   const { levelId = '', stage = '' } = useParams()
   const navigate = useNavigate()
@@ -50,9 +59,12 @@ export function SessionActivity() {
   const sessionProgress = useGameStore((s) => s.sessionProgress)
   const completeSessionStage = useGameStore((s) => s.completeSessionStage)
   const recordSessionHintUse = useGameStore((s) => s.recordSessionHintUse)
+  const saveSessionRun = useGameStore((s) => s.saveSessionRun)
+  const clearSessionRun = useGameStore((s) => s.clearSessionRun)
 
   const [levelData, setLevelData] = useState<SessionLevelData | null>(null)
   const [loadError, setLoadError] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   // Activity run state
   const [stepIndex, setStepIndex] = useState(0)
@@ -64,6 +76,8 @@ export function SessionActivity() {
   const [hintOpen, setHintOpen] = useState(false)
   const [newspaperParts, setNewspaperParts] = useState<NewspaperPart[]>([])
   const [purposeTags, setPurposeTags] = useState<string[]>([])
+  const [resumedBanner, setResumedBanner] = useState<number | null>(null)
+  const restoredForKey = useRef<string | null>(null)
   const [completionResult, setCompletionResult] = useState<{
     coinsEarned: number
     levelCompletedNow: boolean
@@ -71,6 +85,7 @@ export function SessionActivity() {
   } | null>(null)
 
   useEffect(() => {
+    restoredForKey.current = null
     setLevelData(null)
     setLoadError(false)
     setStepIndex(0)
@@ -81,15 +96,35 @@ export function SessionActivity() {
     setHintRevealedSteps({})
     setNewspaperParts([])
     setPurposeTags([])
+    setResumedBanner(null)
     setCompletionResult(null)
 
-    if (!summary || !summary.playable) return
+    if (!summary || !summary.playable || !stageId) return
     let active = true
+    const runKey = `${summary.id}:${stageId}`
+
     loadSessionLevel(summary.id)
       .then((data) => {
         if (!active) return
-        if (!data) setLoadError(true)
-        else setLevelData(data)
+        if (!data) {
+          setLoadError(true)
+          return
+        }
+        const saved = useGameStore.getState().activeSessionRuns[runKey]
+        const stageSteps = data.stages[stageId].steps
+        if (saved && saved.stepIndex > 0 && saved.stepIndex < stageSteps.length) {
+          setStepIndex(saved.stepIndex)
+          setCorrectCount(saved.correctCount)
+          setAnsweredCount(saved.answeredCount)
+          setIndependentCorrect(saved.independentCorrect)
+          setHintsUsed(saved.hintsUsed)
+          setHintRevealedSteps(saved.hintRevealedSteps)
+          setNewspaperParts(saved.newspaperParts)
+          setPurposeTags(saved.purposeTags)
+          setResumedBanner(saved.stepIndex + 1)
+        }
+        restoredForKey.current = runKey
+        setLevelData(data)
       })
       .catch(() => {
         if (active) setLoadError(true)
@@ -97,21 +132,59 @@ export function SessionActivity() {
     return () => {
       active = false
     }
-  }, [summary?.id, summary?.playable, stageId])
+  }, [summary?.id, summary?.playable, stageId, reloadKey])
+
+  useEffect(() => {
+    if (!summary || !stageId || !levelData || completionResult) return
+    const runKey = `${summary.id}:${stageId}`
+    if (restoredForKey.current !== runKey) return
+    const total = levelData.stages[stageId].steps.length
+    if (stepIndex === 0 && answeredCount === 0 && hintsUsed === 0) return
+
+    saveSessionRun({
+      levelId: summary.id,
+      stageId,
+      stepIndex,
+      totalSteps: total,
+      correctCount,
+      answeredCount,
+      independentCorrect,
+      hintsUsed,
+      hintRevealedSteps,
+      newspaperParts,
+      purposeTags,
+      savedAt: Date.now(),
+    })
+  }, [
+    summary,
+    stageId,
+    levelData,
+    completionResult,
+    stepIndex,
+    correctCount,
+    answeredCount,
+    independentCorrect,
+    hintsUsed,
+    hintRevealedSteps,
+    newspaperParts,
+    purposeTags,
+    saveSessionRun,
+  ])
 
   if (!summary || !stageId) {
     return (
       <ScreenFrame title="Mission" onBack={back}>
-        <div className="card-cream p-4 text-indigo">
-          <p>That mission activity does not exist.</p>
-          <button
-            type="button"
-            onClick={() => navigate('/map')}
-            className="btn-chunky mt-3 w-full bg-turquoise py-3 text-on-turquoise"
-          >
-            Back to Community Map
-          </button>
-        </div>
+        <StateFeedback
+          variant="error"
+          title="That mission activity does not exist"
+          reason="The mission link is missing or mistyped — nothing is broken on your end."
+          reassurance="Your progress and coins are safely saved."
+          nextStep="Head back to the Community Map to choose an open level."
+          action={{
+            label: 'Back to Community Map',
+            onClick: () => navigate('/map'),
+          }}
+        />
       </ScreenFrame>
     )
   }
@@ -124,20 +197,32 @@ export function SessionActivity() {
   )
 
   if (!stageUnlocked) {
+    const prereq = PREREQ_STAGE[stageId]
     return (
       <ScreenFrame title={summary.locationName} onBack={back}>
-        <div className="card-cream flex flex-col gap-3 p-4 text-indigo">
-          <p className="text-[16px] font-semibold leading-6">
-            Complete the earlier step in {summary.locationName} first to unlock this activity.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate(`/level/${summary.id}`)}
-            className="btn-chunky w-full bg-turquoise py-3 text-on-turquoise"
-          >
-            Back to Level {summary.id}
-          </button>
-        </div>
+        <StateFeedback
+          variant="locked"
+          title={prereq ? `Finish ${prereq.label} first` : 'Complete the earlier step first'}
+          reason={`Activities in ${summary.locationName} unlock in order so you learn Cardo's clues before solving the challenge.`}
+          nextStep={
+            prereq
+              ? `Open ${prereq.label} right now to unlock this activity.`
+              : `Return to Level ${summary.id} to pick an open activity.`
+          }
+          action={
+            prereq
+              ? {
+                  label: `Open ${prereq.label} first`,
+                  onClick: () => navigate(`/level/${summary.id}/${prereq.id}`),
+                }
+              : undefined
+          }
+          secondaryAction={{
+            label: `Back to Level ${summary.id}`,
+            tone: 'soft',
+            onClick: () => navigate(`/level/${summary.id}`),
+          }}
+        />
       </ScreenFrame>
     )
   }
@@ -145,19 +230,28 @@ export function SessionActivity() {
   if (loadError) {
     return (
       <ScreenFrame title={summary.locationName} onBack={back}>
-        <p className="card-cream p-4 text-indigo">
-          Could not load this mission right now. Please try again.
-        </p>
+        <StateFeedback
+          variant="error"
+          title="Could not open this mission right now"
+          reason="The story file took too long to load — that is a connection hiccup, not your fault."
+          reassurance="Everything you finished earlier is safely saved on this device."
+          nextStep="Try loading it again, or head back to the level menu."
+          action={{
+            label: 'Try again',
+            onClick: () => setReloadKey((k) => k + 1),
+          }}
+          secondaryAction={{
+            label: `Back to Level ${summary.id}`,
+            tone: 'soft',
+            onClick: () => navigate(`/level/${summary.id}`),
+          }}
+        />
       </ScreenFrame>
     )
   }
 
   if (!levelData) {
-    return (
-      <ScreenFrame title={summary.locationName} subtitle="Loading mission..." onBack={back}>
-        <p className="card-cream p-4 text-indigo">Opening mission materials…</p>
-      </ScreenFrame>
-    )
+    return <SessionActivityFallback />
   }
 
   const stageData = levelData.stages[stageId]
@@ -259,6 +353,10 @@ export function SessionActivity() {
                   {hintsUsed} hint{hintsUsed === 1 ? '' : 's'} used
                 </span>
               )}
+              <span className="inline-flex items-center gap-1 rounded-pill bg-lime px-3.5 py-1.5 text-[13px] font-extrabold text-indigo">
+                <CheckGlyph className="h-3.5 w-3.5" />
+                Saved safely on this device
+              </span>
             </div>
           </section>
 
@@ -362,17 +460,57 @@ export function SessionActivity() {
         </div>
       }
     >
-      {currentStep && (
-        <SessionStepView
-          step={currentStep}
-          collectedNewspaperParts={newspaperParts}
-          collectedPurposeTags={purposeTags}
-          revealedHint={currentStepHintRevealed ? currentStepHintText : null}
-          onStepResult={(outcome) => handleStepResult(outcome.correctFirstTry)}
-          onAdvance={handleAdvance}
-          isLastStep={stepIndex + 1 >= totalSteps}
-        />
-      )}
+      <div className="flex flex-col gap-4">
+        {resumedBanner !== null && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border-2 border-turquoise bg-turquoise-soft/80 px-3.5 py-2.5 text-[13px] font-bold text-indigo"
+          >
+            <span>
+              We saved your work at Step {resumedBanner} of {totalSteps}.
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  clearSessionRun(summary.id, stageId)
+                  setStepIndex(0)
+                  setCorrectCount(0)
+                  setAnsweredCount(0)
+                  setIndependentCorrect(0)
+                  setHintsUsed(0)
+                  setHintRevealedSteps({})
+                  setNewspaperParts([])
+                  setPurposeTags([])
+                  setResumedBanner(null)
+                }}
+                className="rounded-pill bg-white px-2.5 py-1 text-[12px] font-extrabold text-indigo shadow-xs"
+              >
+                Start over
+              </button>
+              <button
+                type="button"
+                onClick={() => setResumedBanner(null)}
+                className="rounded-pill bg-indigo-soft px-2.5 py-1 text-[12px] font-extrabold text-indigo"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        )}
+
+        {currentStep && (
+          <SessionStepView
+            step={currentStep}
+            collectedNewspaperParts={newspaperParts}
+            collectedPurposeTags={purposeTags}
+            revealedHint={currentStepHintRevealed ? currentStepHintText : null}
+            onStepResult={(outcome) => handleStepResult(outcome.correctFirstTry)}
+            onAdvance={handleAdvance}
+            isLastStep={stepIndex + 1 >= totalSteps}
+          />
+        )}
+      </div>
 
       <SessionHintSheet
         open={hintOpen}

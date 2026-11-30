@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CoinPill } from '@/components/CoinPill'
 import { ConfettiBurst } from '@/components/ConfettiBurst'
 import { PupBench } from '@/components/PupBench'
 import { SettingsButton } from '@/components/SettingsButton'
@@ -11,7 +12,7 @@ import { SESSION_SUMMARIES } from '@/content/sessions'
 import { completedLevelsCount } from '@/logic/sessionProgression'
 import { play, buzz } from '@/lib/audio'
 import { prefetchForPath } from '@/lazyRoutes'
-import { useGameStore } from '@/store/gameStore'
+import { selectLatestActiveRun, useGameStore } from '@/store/gameStore'
 
 /* ===========================================================================
    COMMUNITY HUB - the 4-card carousel, progress strip, and the pup bench.
@@ -35,6 +36,7 @@ export function Hub() {
   const pupsEarned = useGameStore((s) => s.skills.filter((k) => k.pupEarned).length)
   const lastEarnedPupId = useGameStore((s) => s.lastEarnedSkillId)
   const consumePupCelebration = useGameStore((s) => s.consumePupCelebration)
+  const latestActiveRun = useGameStore(selectLatestActiveRun)
 
   const levelsDone = completedLevelsCount(sessionProgress, SESSION_SUMMARIES)
   const answered = totals.correct + totals.incorrect
@@ -182,18 +184,28 @@ export function Hub() {
             <p className="truncate font-display text-[19px] leading-6 text-white">
               Hi, <span className="text-yellow">{nickname || 'Reader'}</span>!
             </p>
-            <p className="truncate text-[13px] leading-4 text-cream/80">
-              Community Hub · Ready for your next mission?
-            </p>
+            {latestActiveRun ? (
+              <button
+                type="button"
+                onClick={() => {
+                  play('tap')
+                  navigate(`/level/${latestActiveRun.levelId}/${latestActiveRun.stageId}`)
+                }}
+                className="mt-0.5 inline-flex items-center gap-1 rounded-pill bg-turquoise px-2.5 py-0.5 text-[12px] font-extrabold text-on-turquoise shadow-xs hover:brightness-105"
+              >
+                <span>
+                  Resume Level {latestActiveRun.levelId} · Step {latestActiveRun.stepIndex + 1}/
+                  {latestActiveRun.totalSteps}
+                </span>
+              </button>
+            ) : (
+              <p className="truncate text-[13px] leading-4 text-cream/80">
+                Community Hub · Ready for your next mission?
+              </p>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <span
-              aria-label={`${coins} coins`}
-              className="flex items-center gap-1 rounded-pill bg-yellow/90 px-2.5 py-1 text-[13px] font-extrabold text-indigo shadow-xs"
-            >
-              <span aria-hidden="true">●</span>
-              {coins}
-            </span>
+            <CoinPill coins={coins} compact />
             <span className="flex items-center gap-1 rounded-pill bg-white/12 px-2.5 py-1 text-[13px] font-extrabold ring-1 ring-inset ring-white/15">
               <PawGlyph className="h-3.5 w-3.5 text-turquoise" />
               {pupsEarned}/{SKILLS.length}

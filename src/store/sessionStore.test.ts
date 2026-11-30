@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { LEVEL_COMPLETE_BONUS_COINS } from '@/logic/sessionProgression'
-import { selectActivatedPups, useGameStore } from './gameStore'
+import {
+  selectActivatedPups,
+  selectLatestActiveRun,
+  selectLevelActiveRun,
+  useGameStore,
+} from './gameStore'
 
 describe('Community Hub & Session store actions', () => {
   beforeEach(() => {
@@ -94,5 +99,41 @@ describe('Community Hub & Session store actions', () => {
     expect(s.pupActivated).toEqual({})
     expect(s.garage.selectedWall).toBe('cream')
     expect(s.sessionProgress[1]?.discussionDone).toBe(false)
+    expect(s.activeSessionRuns).toEqual({})
+  })
+
+  it('saves, resumes, and clears interrupted session runs plus liteMode', () => {
+    const store = useGameStore.getState()
+    store.saveSessionRun({
+      levelId: 5,
+      stageId: 'hard',
+      stepIndex: 3,
+      totalSteps: 6,
+      correctCount: 2,
+      answeredCount: 2,
+      independentCorrect: 2,
+      hintsUsed: 0,
+      hintRevealedSteps: {},
+      newspaperParts: [],
+      purposeTags: [],
+      savedAt: 12345,
+    })
+
+    let state = useGameStore.getState()
+    expect(selectLevelActiveRun(state, 5)?.stepIndex).toBe(3)
+    expect(selectLatestActiveRun(state)?.levelId).toBe(5)
+
+    // Completing that stage automatically clears its resumable run
+    store.completeSessionStage(5, 'hard', {
+      correct: 5,
+      total: 5,
+      independentCorrect: 5,
+      hintsUsed: 0,
+    })
+    state = useGameStore.getState()
+    expect(selectLevelActiveRun(state, 5)).toBeNull()
+
+    store.setLiteMode(true)
+    expect(useGameStore.getState().liteMode).toBe(true)
   })
 })

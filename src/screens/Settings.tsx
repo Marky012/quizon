@@ -2,12 +2,16 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { NetworkBadge } from '@/components/NetworkBadge'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
+import { Sheet } from '@/components/Sheet'
+import { StateFeedback } from '@/components/StateFeedback'
 import { SyncBadge } from '@/components/SyncBadge'
-import { VolumeOnGlyph, VolumeOffGlyph } from '@/components/LessonParts'
+import { VolumeOnGlyph, VolumeOffGlyph, CheckGlyph } from '@/components/LessonParts'
 import { FEATURES, ROADMAP } from '@/constants/features'
 import { play } from '@/lib/audio'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { SESSION_SUMMARIES } from '@/content/sessions'
 import { WORLD } from '@/content/world'
+import { completedLevelsCount } from '@/logic/sessionProgression'
 import { useGameStore } from '@/store/gameStore'
 import { formatClassCode, isValidClassCode, normalizeClassCode } from '@/sync/classCode'
 import { syncNow } from '@/sync/manager'
@@ -48,12 +52,26 @@ export function Settings() {
   const back = useBack()
   const soundEnabled = useGameStore((s) => s.soundEnabled)
   const toggleSound = useGameStore((s) => s.toggleSound)
+  const liteMode = useGameStore((s) => s.liteMode)
+  const setLiteMode = useGameStore((s) => s.setLiteMode)
   const playerFullName = useGameStore((s) => s.playerFullName)
   const playerNickname = useGameStore((s) => s.playerNickname)
+  const coins = useGameStore((s) => s.coins)
+  const sessionProgress = useGameStore((s) => s.sessionProgress)
   const classCode = useGameStore((s) => s.classCode)
   const setClassCode = useGameStore((s) => s.setClassCode)
+  const resetGame = useGameStore((s) => s.resetGame)
   const reduced = useReducedMotion()
   const [codeInput, setCodeInput] = useState('')
+  const [codeTouched, setCodeTouched] = useState(false)
+  const [savedNotice, setSavedNotice] = useState<string | null>(null)
+  const [switchOpen, setSwitchOpen] = useState(false)
+  const [switching, setSwitching] = useState(false)
+
+  const levelsDone = completedLevelsCount(sessionProgress, SESSION_SUMMARIES)
+  const normalizedCode = normalizeClassCode(codeInput)
+  const codeValid = isValidClassCode(normalizedCode)
+  const codeInvalid = !codeValid && (codeInput.trim().length > 0 || codeTouched)
 
   /* Whether this build can sync at all.
      A build with no teacher dashboard attached must not show a class code
@@ -61,22 +79,61 @@ export function Settings() {
      anything with it has been told a lie by the interface. */
   const canSync = syncConfigured()
 
+  function showSaved(msg: string) {
+    setSavedNotice(msg)
+  }
+
   function joinClass() {
+    setCodeTouched(true)
     const code = normalizeClassCode(codeInput)
     if (!isValidClassCode(code)) return
     setClassCode(code)
     setCodeInput('')
+    setCodeTouched(false)
     play('unlock')
+    showSaved(`Joined class ${formatClassCode(code)}! Your progress will sync automatically.`)
     void syncNow()
   }
 
   function leaveClass() {
     setClassCode(null)
     play('tap')
+    showSaved('Left class link. Your progress stays saved on this device.')
+  }
+
+  async function handleSwitchLearner(syncFirst: boolean) {
+    setSwitching(true)
+    try {
+      if (syncFirst && canSync && FEATURES.teacherSync && classCode) {
+        await syncNow()
+      }
+      resetGame()
+      setSwitchOpen(false)
+      navigate('/', { replace: true })
+    } finally {
+      setSwitching(false)
+    }
   }
 
   return (
     <ScreenFrame title="Settings" onBack={back} headerRight={<NetworkBadge />}>
+      {savedNotice && (
+        <div className="mb-3">
+          <StateFeedback
+            variant="success"
+            compact
+            title="Setting updated"
+            reason={savedNotice}
+            reassurance="Saved on this device."
+            secondaryAction={{
+              label: 'Dismiss',
+              tone: 'soft',
+              onClick: () => setSavedNotice(null),
+            }}
+          />
+        </div>
+      )}
+
       <ul className="flex flex-col gap-3">
         <li className="card-cream p-4">
           <button
@@ -88,6 +145,7 @@ export function Settings() {
               const next = !soundEnabled
               toggleSound()
               if (next) play('tap')
+              showSaved(next ? 'Sound effects and music turned on.' : 'Sound muted cleanly.')
             }}
             aria-pressed={soundEnabled}
             className="flex w-full items-center gap-3 text-left"
@@ -103,9 +161,43 @@ export function Settings() {
               <span className="block text-[14px] leading-5 text-navy/80">
                 {soundEnabled ? 'Music & effects on' : 'Music & effects off'}
               </span>
-              <span className="block text-[12px] leading-4 text-navy/60">
-                Volume slider coming soon.
+              <span className="block text-[12px] leading-4 text-navy/65">
+                Tap here anytime to allow or mute audio on this browser/phone.
               </span>
+            </span>
+          </button>
+        </li>
+
+        <li className="card-cream p-4">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !liteMode
+              setLiteMode(next)
+              play('tap')
+              showSaved(
+                next
+                  ? 'Lighter mode on — faster loading on slow Wi-Fi.'
+                  : 'Standard mode on — all animations and media warm up normally.',
+              )
+            }}
+            aria-pressed={liteMode}
+            className="flex w-full items-center justify-between gap-3 text-left"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-[19px] leading-6 text-indigo">Lighter mode</p>
+              <p className="mt-1 text-[14px] leading-5 text-navy/80">
+                {liteMode
+                  ? 'On — saves data and opens faster on weak Wi-Fi.'
+                  : 'Off — full media warm-up for offline classroom play.'}
+              </p>
+            </div>
+            <span
+              className={`shrink-0 rounded-pill px-3 py-1 font-display text-[13px] font-bold ${
+                liteMode ? 'bg-lime text-indigo' : 'bg-indigo-soft text-indigo'
+              }`}
+            >
+              {liteMode ? 'On' : 'Off'}
             </span>
           </button>
         </li>
@@ -187,8 +279,12 @@ export function Settings() {
                       type="text"
                       value={codeInput}
                       onChange={(e) => setCodeInput(e.target.value)}
+                      onBlur={() => setCodeTouched(true)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' && isValidClassCode(codeInput)) joinClass()
+                        if (e.key === 'Enter') {
+                          if (codeValid) joinClass()
+                          else setCodeTouched(true)
+                        }
                       }}
                       autoComplete="off"
                       autoCapitalize="characters"
@@ -197,13 +293,29 @@ export function Settings() {
                       maxLength={7}
                       enterKeyHint="done"
                       aria-label="Class code from your teacher"
+                      aria-invalid={codeInvalid}
+                      aria-describedby="class-code-hint"
                       placeholder="QZ-4821"
-                      className="w-full rounded-[14px] bg-cream px-4 py-3 font-display text-[22px] leading-7 text-indigo shadow-[inset_0_2px_0_0_rgba(26,43,76,0.1)] placeholder:text-indigo/35 focus:outline-3 focus:outline-[var(--color-focus)]"
+                      className={`w-full rounded-[14px] bg-cream px-4 py-3 font-display text-[22px] leading-7 text-indigo shadow-[inset_0_2px_0_0_rgba(26,43,76,0.1)] placeholder:text-indigo/35 focus:outline-3 focus:outline-[var(--color-focus)] ${
+                        codeInvalid ? 'ring-2 ring-coral' : codeValid ? 'ring-2 ring-lime' : ''
+                      }`}
                     />
+                    <p
+                      id="class-code-hint"
+                      className={`text-[13px] font-semibold leading-5 ${
+                        codeInvalid ? 'text-navy' : codeValid ? 'text-indigo' : 'text-navy/75'
+                      }`}
+                    >
+                      {codeValid
+                        ? '✓ Code looks ready — tap Join class below.'
+                        : codeInvalid
+                          ? 'Enter all 6 letters/numbers from your teacher (example: QZ-4821).'
+                          : 'Ask your teacher for the 6-character code (works offline too).'}
+                    </p>
                     <button
                       type="button"
                       onClick={joinClass}
-                      disabled={!isValidClassCode(codeInput)}
+                      disabled={!codeValid}
                       className="btn-chunky w-full bg-turquoise py-3 text-on-turquoise"
                     >
                       Join class
@@ -259,6 +371,28 @@ export function Settings() {
             </li>
           ))}
 
+        {/* Safe Switch Learner Card (HCI State 8: Save work before signing out) */}
+        <li className="card-cream p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-[19px] leading-6 text-indigo">Switch learner</p>
+              <p className="mt-1 text-[14px] leading-5 text-navy/80">
+                Sharing this phone or tablet with a classmate? Save first, then start a clean profile.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                play('tap')
+                setSwitchOpen(true)
+              }}
+              className="btn-chunky shrink-0 bg-indigo-soft px-4 py-2.5 text-[14px] text-indigo"
+            >
+              Switch learner
+            </button>
+          </div>
+        </li>
+
         {/* The learner code card was removed 2026-10-05. The code is still
             generated and still used by the sync record, but it is hidden from
             the interface until the teacher workflow is designed. See
@@ -275,6 +409,63 @@ export function Settings() {
       >
         Back to {WORLD.gameName}
       </button>
+
+      <Sheet
+        open={switchOpen}
+        onClose={() => {
+          if (!switching) setSwitchOpen(false)
+        }}
+        title="Save before switching learner?"
+      >
+        <div className="flex flex-col gap-4">
+          <div className="rounded-[18px] border-2 border-yellow bg-yellow-soft/80 p-4 text-indigo">
+            <p className="font-display text-[17px] font-bold">
+              Current progress on this device
+            </p>
+            <p className="mt-1 text-[14px] font-semibold leading-5 text-navy">
+              {playerFullName || 'Current learner'} · {levelsDone} completed level
+              {levelsDone === 1 ? '' : 's'} · {coins} coins
+            </p>
+            <p className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-bold text-indigo">
+              <CheckGlyph className="h-3.5 w-3.5" />
+              <span>
+                {canSync && FEATURES.teacherSync && classCode
+                  ? 'We will sync your record to your teacher before signing out.'
+                  : 'Make sure your teacher has seen your Mission Records before clearing this device.'}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            {canSync && FEATURES.teacherSync && classCode && (
+              <button
+                type="button"
+                disabled={switching}
+                onClick={() => void handleSwitchLearner(true)}
+                className="btn-chunky w-full bg-turquoise py-3.5 text-on-turquoise"
+              >
+                {switching ? 'Saving & syncing…' : 'Save, sync to teacher & switch'}
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={switching}
+              onClick={() => void handleSwitchLearner(false)}
+              className="btn-chunky w-full bg-yellow py-3.5 text-indigo"
+            >
+              Start fresh for next learner
+            </button>
+            <button
+              type="button"
+              disabled={switching}
+              onClick={() => setSwitchOpen(false)}
+              className="btn-chunky w-full bg-indigo-soft py-3 text-indigo"
+            >
+              Cancel — keep my progress
+            </button>
+          </div>
+        </div>
+      </Sheet>
     </ScreenFrame>
   )
 }

@@ -84,8 +84,11 @@ export function Boot() {
 
   const [phase, setPhase] = useState<Phase>(firstVisit ? 'download' : 'loading')
   const [pct, setPct] = useState(0)
+  const [progressCounts, setProgressCounts] = useState<{ done: number; total: number } | null>(null)
+  const [slowNetwork, setSlowNetwork] = useState(false)
   const [tip, setTip] = useState(0)
   const wantsInstall = useRef(false)
+  const setLiteMode = useGameStore((s) => s.setLiteMode)
 
   /** Where the start button goes. Same spine decision Boot has always made. */
   const destination = !hasStarted
@@ -100,6 +103,7 @@ export function Boot() {
     if (wasWarmAtMount) return
 
     const unsubscribe = subscribeWarmup((p) => {
+      setProgressCounts({ done: p.done, total: p.total })
       setPct(Math.round((p.done / p.total) * 100))
     })
 
@@ -108,12 +112,22 @@ export function Boot() {
     if (!firstVisit) {
       void startWarmup().then(() => {
         setPct(100)
+        setSlowNetwork(false)
         setPhase('start')
       })
     }
 
     return unsubscribe
   }, [firstVisit, wasWarmAtMount])
+
+  useEffect(() => {
+    if (wasWarmAtMount || phase !== 'loading') {
+      setSlowNetwork(false)
+      return
+    }
+    const slowId = globalThis.setTimeout(() => setSlowNetwork(true), 3500)
+    return () => globalThis.clearTimeout(slowId)
+  }, [phase, wasWarmAtMount])
 
   useEffect(() => {
     const id = globalThis.setInterval(() => {
@@ -254,9 +268,35 @@ export function Boot() {
             <ProgressBar value={pct} max={100} label="Getting QuizOn! ready" />
           </div>
 
+          {progressCounts && progressCounts.total > 0 && (
+            <p className="mt-1.5 text-[12px] font-bold text-navy/70 tabular-nums">
+              {progressCounts.done} of {progressCounts.total} items ready
+            </p>
+          )}
+
           {/* min-h holds two lines, so a long tip does not push the card down
               when the next one is shorter. */}
           <p className="mt-3 min-h-[48px] text-[15px] leading-6 text-navy/80">{TIPS[tip]}</p>
+
+          {slowNetwork && (
+            <div className="mt-3 rounded-[16px] border-2 border-yellow bg-yellow-soft/80 p-3 text-left">
+              <p className="text-[13px] font-bold leading-5 text-indigo">
+                Slow connection? You can start right now in lighter mode while assets load as you play.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  play('tap')
+                  setLiteMode(true)
+                  markBootSeen()
+                  navigate(destination, { replace: true })
+                }}
+                className="btn-chunky mt-2 w-full bg-yellow py-2.5 text-[14px] text-indigo"
+              >
+                Continue in lighter mode
+              </button>
+            </div>
+          )}
         </div>
 
         <LoadingNote srOnly>{spoken}</LoadingNote>

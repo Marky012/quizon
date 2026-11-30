@@ -240,6 +240,32 @@ export const TwoStepVaultStepSchema = z.object({
   explanation: z.string().min(1),
 })
 
+export const SentenceBuilderStepSchema = z.object({
+  ...StepBase,
+  kind: z.literal('sentence-builder'),
+  prompt: z.string().min(1),
+  previewLabel: z.string().optional(),
+  parts: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        label: z.string().min(1),
+        options: z
+          .array(
+            z.object({
+              id: z.string().min(1),
+              text: z.string().min(1),
+            }),
+          )
+          .min(2),
+        correctId: z.string().min(1),
+      }),
+    )
+    .min(2),
+  hint: z.string().min(1),
+  explanation: z.string().min(1),
+})
+
 export const SessionStepSchema = z.discriminatedUnion('kind', [
   BriefingStepSchema,
   SingleChoiceStepSchema,
@@ -249,6 +275,7 @@ export const SessionStepSchema = z.discriminatedUnion('kind', [
   OrderRankStepSchema,
   MatchSlotsStepSchema,
   TwoStepVaultStepSchema,
+  SentenceBuilderStepSchema,
 ])
 export type SessionStep = z.infer<typeof SessionStepSchema>
 

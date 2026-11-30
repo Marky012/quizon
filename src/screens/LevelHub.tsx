@@ -1,7 +1,11 @@
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { CoinPill } from '@/components/CoinPill'
 import { CheckGlyph, LockGlyph, StarGlyph } from '@/components/LessonParts'
 import { PupAvatar } from '@/components/PupAvatar'
 import { ScreenFrame } from '@/components/ScreenFrame'
+import { Sheet } from '@/components/Sheet'
+import { StateFeedback } from '@/components/StateFeedback'
 import { CardoGuide } from '@/components/session/CardoGuide'
 import { PUP_BY_ID } from '@/content/manifest'
 import { getSessionSummary, SESSION_SUMMARIES } from '@/content/sessions'
@@ -15,7 +19,7 @@ import {
   isStageCompleted,
   isStageUnlocked,
 } from '@/logic/sessionProgression'
-import { useGameStore } from '@/store/gameStore'
+import { selectLevelActiveRun, useGameStore } from '@/store/gameStore'
 
 /* ===========================================================================
    LEVEL HUB - self-contained lesson + Easy / Medium / Hard activities.
@@ -59,6 +63,20 @@ const STAGE_META: ReadonlyArray<{
   },
 ]
 
+const PREREQ_STAGE: Record<SessionStageId, { id: SessionStageId; label: string } | null> = {
+  discussion: null,
+  easy: { id: 'discussion', label: 'Discussion' },
+  medium: { id: 'easy', label: 'Easy Level' },
+  hard: { id: 'medium', label: 'Medium Level' },
+}
+
+const STAGE_LABEL: Record<SessionStageId, string> = {
+  discussion: 'Discussion',
+  easy: 'Easy Level',
+  medium: 'Medium Level',
+  hard: 'Hard Level',
+}
+
 export function LevelHub() {
   const { levelId = '' } = useParams()
   const navigate = useNavigate()
@@ -68,42 +86,66 @@ export function LevelHub() {
 
   const sessionProgress = useGameStore((s) => s.sessionProgress)
   const coins = useGameStore((s) => s.coins)
+  const savedRun = useGameStore((s) => (summary ? selectLevelActiveRun(s, summary.id) : null))
+  const [lockedStage, setLockedStage] = useState<SessionStageId | null>(null)
 
   if (!summary) {
     return (
       <ScreenFrame title="Level" onBack={back}>
-        <div className="card-cream p-4 text-indigo">
-          <p>That community level does not exist.</p>
-          <button
-            type="button"
-            onClick={() => navigate('/map')}
-            className="btn-chunky mt-3 w-full bg-turquoise py-3 text-on-turquoise"
-          >
-            Back to Community Map
-          </button>
-        </div>
+        <StateFeedback
+          variant="error"
+          title="That community level does not exist"
+          reason="The level link could not be found on this map — nothing was broken on your device."
+          reassurance="Your progress and coins are safely saved."
+          nextStep="Head back to the Community Map to pick an open Barangay Quezon mission."
+          action={{
+            label: 'Back to Community Map',
+            onClick: () => navigate('/map'),
+          }}
+        />
       </ScreenFrame>
     )
   }
 
   const levelUnlocked = isLevelUnlocked(summary.id, sessionProgress, SESSION_SUMMARIES)
   if (!levelUnlocked) {
+    const prevPlayable = SESSION_SUMMARIES.filter(
+      (s) => s.playable && isLevelUnlocked(s.id, sessionProgress, SESSION_SUMMARIES),
+    ).pop()
+
     return (
       <ScreenFrame title={summary.locationName} onBack={back}>
-        <div className="card-cream flex flex-col gap-3 p-4 text-indigo">
-          <p className="text-[16px] font-semibold leading-6">
-            {!summary.playable
-              ? `Level ${summary.id}: ${summary.locationName} is part of Sessions 5–8 and is coming soon.`
-              : `Complete Level ${summary.id - 1} first to unlock ${summary.locationName}.`}
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/map')}
-            className="btn-chunky w-full bg-turquoise py-3 text-on-turquoise"
-          >
-            Back to Community Map
-          </button>
-        </div>
+        <StateFeedback
+          variant="locked"
+          title={
+            !summary.playable
+              ? `Level ${summary.id} is coming soon`
+              : `Finish Level ${summary.id - 1} first`
+          }
+          reason={
+            !summary.playable
+              ? `Level ${summary.id}: ${summary.locationName} belongs to Sessions 6–8 and will unlock once teachers add the new stories.`
+              : `We lock ${summary.locationName} until Level ${summary.id - 1} is complete so you build every reading clue in order.`
+          }
+          nextStep={
+            prevPlayable
+              ? `Open Level ${prevPlayable.id}: ${prevPlayable.locationName} or return to the Community Map.`
+              : 'Return to the Community Map to start an open mission.'
+          }
+          action={
+            prevPlayable
+              ? {
+                  label: `Open Level ${prevPlayable.id}`,
+                  onClick: () => navigate(`/level/${prevPlayable.id}`),
+                }
+              : undefined
+          }
+          secondaryAction={{
+            label: 'Back to Community Map',
+            tone: 'soft',
+            onClick: () => navigate('/map'),
+          }}
+        />
       </ScreenFrame>
     )
   }
@@ -117,11 +159,7 @@ export function LevelHub() {
       title={summary.locationName}
       subtitle={`Level ${summary.id} · ${summary.shortTopic}`}
       onBack={back}
-      headerRight={
-        <span className="rounded-pill bg-yellow px-3 py-1.5 font-display text-[15px] font-bold text-indigo shadow-xs">
-          ● {coins}
-        </span>
-      }
+      headerRight={<CoinPill coins={coins} />}
     >
       <div className="flex flex-col gap-4">
         {/* Destination Hero Banner */}
@@ -155,6 +193,36 @@ export function LevelHub() {
           }
           tone={levelDone ? 'lime' : 'turquoise'}
         />
+
+        {/* Resume Interrupted Activity Banner (HCI State 8) */}
+        {savedRun && (
+          <section className="card-cream flex flex-col gap-2.5 border-2 border-turquoise bg-turquoise-soft/80 p-4 text-indigo">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-navy/80">
+                  Saved progress ready
+                </p>
+                <p className="font-display text-[18px] font-bold leading-6">
+                  Continue {STAGE_LABEL[savedRun.stageId]} at Step {savedRun.stepIndex + 1} of{' '}
+                  {savedRun.totalSteps}
+                </p>
+                <p className="mt-0.5 text-[13px] font-semibold text-navy/80">
+                  We saved your answers so you can pick up right where you left off.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                play('tap')
+                navigate(`/level/${summary.id}/${savedRun.stageId}`)
+              }}
+              className="btn-chunky w-full bg-turquoise py-3 text-[15px] text-on-turquoise"
+            >
+              Resume where I left off
+            </button>
+          </section>
+        )}
 
         {/* Mission Accomplished Card if complete */}
         {levelDone && (
@@ -200,6 +268,7 @@ export function LevelHub() {
                     if (!unlocked) {
                       play('locked')
                       buzz(40)
+                      setLockedStage(stage.id)
                       return
                     }
                     play('tap')
@@ -274,6 +343,48 @@ export function LevelHub() {
           })}
         </ul>
       </div>
+
+      <Sheet
+        open={lockedStage !== null}
+        onClose={() => setLockedStage(null)}
+        title={lockedStage ? `${STAGE_LABEL[lockedStage]} is locked` : 'Locked'}
+      >
+        {lockedStage && (() => {
+          const prereq = PREREQ_STAGE[lockedStage]
+          return (
+            <StateFeedback
+              variant="locked"
+              compact
+              title={
+                prereq
+                  ? `Finish ${prereq.label} first`
+                  : 'Complete the earlier step first'
+              }
+              reason={
+                prereq
+                  ? `Activities unlock step by step so Cardo's clues stay clear. Finish ${prereq.label} to unlock ${STAGE_LABEL[lockedStage]}.`
+                  : 'Complete the previous step to open this activity.'
+              }
+              action={
+                prereq
+                  ? {
+                      label: `Open ${prereq.label} now`,
+                      onClick: () => {
+                        setLockedStage(null)
+                        navigate(`/level/${summary.id}/${prereq.id}`)
+                      },
+                    }
+                  : undefined
+              }
+              secondaryAction={{
+                label: 'Stay here',
+                tone: 'soft',
+                onClick: () => setLockedStage(null),
+              }}
+            />
+          )
+        })()}
+      </Sheet>
     </ScreenFrame>
   )
 }

@@ -14,7 +14,7 @@ import { SKILLS, SKILL_IDS, SKILL_BY_ID, PUP_BY_SKILL } from '@/content/manifest
 import { STORY_POOL_IDS } from '@/content/world'
 import { type TierId } from '@/content/world'
 import { getSessionSummary } from '@/content/sessions'
-import type { SessionStageId } from '@/content/sessions/types'
+import type { NewspaperPart, SessionStageId } from '@/content/sessions/types'
 import {
   calculateStageCoins,
   freshLevelProgress,
@@ -196,6 +196,25 @@ export interface ActiveAttempt {
   startedAt: number
 }
 
+/**
+ * An in-progress Community Session stage (Discussion, Easy, Medium, or Hard)
+ * saved continuously so closing the tab or losing power never loses progress.
+ */
+export interface ActiveSessionRun {
+  levelId: number
+  stageId: SessionStageId
+  stepIndex: number
+  totalSteps: number
+  correctCount: number
+  answeredCount: number
+  independentCorrect: number
+  hintsUsed: number
+  hintRevealedSteps: Record<string, boolean>
+  newspaperParts: NewspaperPart[]
+  purposeTags: string[]
+  savedAt: number
+}
+
 export interface GameState {
   learnerCode: string
   avatarId: string
@@ -260,6 +279,10 @@ export interface GameState {
     unlockedItems: string[]
     placedItems: string[]
   }
+  /** Resumable Community Mission stages keyed by `${levelId}:${stageId}`. */
+  activeSessionRuns: Record<string, ActiveSessionRun>
+  /** Lighter mode toggle for slow Wi-Fi or low-memory phones. */
+  liteMode: boolean
 
   /** The skill whose pup was earned on the last PERFECT pre-test, so the Hub
    *  can celebrate on arrival. TRANSIENT on purpose: it is never persisted,
@@ -410,6 +433,9 @@ export interface GameActions {
   selectGarageWall: (wallId: string) => void
   buyGarageItem: (itemId: string, cost: number) => boolean
   toggleGarageItem: (itemId: string) => void
+  saveSessionRun: (run: ActiveSessionRun) => void
+  clearSessionRun: (levelId: number, stageId: SessionStageId) => void
+  setLiteMode: (enabled: boolean) => void
 }
 
 function freshGarage() {
@@ -440,6 +466,8 @@ const initial: GameState = {
   sessionProgress: freshSessionProgress(),
   pupActivated: {},
   garage: freshGarage(),
+  activeSessionRuns: {},
+  liteMode: false,
   lastEarnedSkillId: null,
   soundEnabled: true,
   hapticsEnabled: true,
@@ -745,6 +773,8 @@ export const useGameStore = create<GameState & GameActions>()(
           sessionProgress: freshSessionProgress(),
           pupActivated: {},
           garage: freshGarage(),
+          activeSessionRuns: {},
+          liteMode: get().liteMode,
           lastEarnedSkillId: null,
           classCode: get().classCode,
           lastSyncedAt: null,
@@ -831,34 +861,39 @@ export const useGameStore = create<GameState & GameActions>()(
 
         const missed = stats.missedCount ?? Math.max(0, stats.total - stats.correct)
 
-        set((state) => ({
-          coins: state.coins + totalCoinsEarned,
-          sessionProgress: {
-            ...state.sessionProgress,
-            [levelId]: nextLevel,
-          },
-          totals: {
-            correct: state.totals.correct + stats.correct,
-            incorrect: state.totals.incorrect + Math.max(0, stats.total - stats.correct),
-          },
-          ...(skillName && missed > 0
-            ? {
-                skillMissedCount: {
-                  ...state.skillMissedCount,
-                  [skillName]: (state.skillMissedCount[skillName] ?? 0) + missed,
-                },
+        set((state) => {
+          const nextRuns = { ...state.activeSessionRuns }
+          delete nextRuns[`${levelId}:${stage}`]
+          return {
+            coins: state.coins + totalCoinsEarned,
+            sessionProgress: {
+              ...state.sessionProgress,
+              [levelId]: nextLevel,
+            },
+            activeSessionRuns: nextRuns,
+            totals: {
+              correct: state.totals.correct + stats.correct,
+              incorrect: state.totals.incorrect + Math.max(0, stats.total - stats.correct),
+            },
+            ...(skillName && missed > 0
+              ? {
+                  skillMissedCount: {
+                    ...state.skillMissedCount,
+                    [skillName]: (state.skillMissedCount[skillName] ?? 0) + missed,
+                  },
+                }
+              : {}),
+            skills: state.skills.map((k) => {
+              if (!skillId || k.id !== skillId) return k
+              return {
+                ...k,
+                lessonComplete: k.lessonComplete || stage === 'discussion',
+                pupEarned: k.pupEarned || levelCompletedNow,
               }
-            : {}),
-          skills: state.skills.map((k) => {
-            if (!skillId || k.id !== skillId) return k
-            return {
-              ...k,
-              lessonComplete: k.lessonComplete || stage === 'discussion',
-              pupEarned: k.pupEarned || levelCompletedNow,
-            }
-          }),
-          lastEarnedSkillId: earnedPupSkillId ?? state.lastEarnedSkillId,
-        }))
+            }),
+            lastEarnedSkillId: earnedPupSkillId ?? state.lastEarnedSkillId,
+          }
+        })
 
         return {
           coinsEarned: totalCoinsEarned,
@@ -937,12 +972,31 @@ export const useGameStore = create<GameState & GameActions>()(
             : [...s.garage.placedItems, itemId]
           return { garage: { ...s.garage, placedItems: placed } }
         }),
+
+      saveSessionRun: (run) =>
+        set((s) => ({
+          activeSessionRuns: {
+            ...s.activeSessionRuns,
+            [`${run.levelId}:${run.stageId}`]: run,
+          },
+        })),
+
+      clearSessionRun: (levelId, stageId) =>
+        set((s) => {
+          const key = `${levelId}:${stageId}`
+          if (!s.activeSessionRuns[key]) return s
+          const nextRuns = { ...s.activeSessionRuns }
+          delete nextRuns[key]
+          return { activeSessionRuns: nextRuns }
+        }),
+
+      setLiteMode: (enabled) => set({ liteMode: enabled }),
     }),
     {
       name: STORAGE_KEY,
-      /* Version 3, 2026-11-30: added Community Hub sessionProgress, coins,
-         pupActivated, and 2D Rescue Garage state alongside v2 fullName. */
-      version: 3,
+      /* Version 4, 2026-11-30: added activeSessionRuns auto-save/resume and
+         liteMode preference for slow Wi-Fi / low-memory devices. */
+      version: 4,
       migrate: (persisted) => {
         const old = persisted as Partial<GameState> & { playerName?: string }
         const { playerName, ...rest } = old
@@ -957,6 +1011,8 @@ export const useGameStore = create<GameState & GameActions>()(
           sessionProgress: mergedSession,
           pupActivated: rest.pupActivated ?? {},
           garage: rest.garage ?? freshGarage(),
+          activeSessionRuns: rest.activeSessionRuns ?? {},
+          liteMode: Boolean(rest.liteMode),
         } as GameState
       },
       partialize: (s) => ({
@@ -978,6 +1034,8 @@ export const useGameStore = create<GameState & GameActions>()(
         sessionProgress: s.sessionProgress,
         pupActivated: s.pupActivated,
         garage: s.garage,
+        activeSessionRuns: s.activeSessionRuns,
+        liteMode: s.liteMode,
         soundEnabled: s.soundEnabled,
         hapticsEnabled: s.hapticsEnabled,
         // The class link and the last successful sync survive a restart, so
@@ -1119,6 +1177,22 @@ export function selectActivatedPups(s: GameState) {
       Boolean(s.pupActivated[skill.id]) &&
       s.skills.some((k) => k.id === skill.id && k.pupEarned),
   )
+}
+
+export function selectLevelActiveRun(s: GameState, levelId: number): ActiveSessionRun | null {
+  const runs = Object.values(s.activeSessionRuns).filter(
+    (r) => r.levelId === levelId && r.stepIndex > 0 && r.stepIndex < r.totalSteps,
+  )
+  if (runs.length === 0) return null
+  return runs.reduce((latest, cur) => (cur.savedAt > latest.savedAt ? cur : latest))
+}
+
+export function selectLatestActiveRun(s: GameState): ActiveSessionRun | null {
+  const runs = Object.values(s.activeSessionRuns).filter(
+    (r) => r.stepIndex > 0 && r.stepIndex < r.totalSteps,
+  )
+  if (runs.length === 0) return null
+  return runs.reduce((latest, cur) => (cur.savedAt > latest.savedAt ? cur : latest))
 }
 
 export { ANSWER_FEEDBACK_DELAY, HINTS_PER_LEVEL, isPassing }

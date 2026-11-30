@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ConfettiBurst } from '@/components/ConfettiBurst'
 import { CheckGlyph, LockGlyph, PawGlyph, StarGlyph } from '@/components/LessonParts'
 import { PupAvatar } from '@/components/PupAvatar'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
 import { Sheet } from '@/components/Sheet'
+import { Skeleton, SkeletonLines } from '@/components/Skeleton'
+import { StateFeedback } from '@/components/StateFeedback'
 import { SKILLS, SKILL_BY_ID } from '@/content/manifest'
 import type { Question } from '@/content/schemas'
 import { SESSION_SUMMARIES } from '@/content/sessions'
@@ -22,17 +25,20 @@ import { useGameStore } from '@/store/gameStore'
    =========================================================================== */
 
 export function PupCollection() {
+  const navigate = useNavigate()
   const back = useBack()
   const skillsProgress = useGameStore((s) => s.skills)
   const pupActivated = useGameStore((s) => s.pupActivated)
   const activatePup = useGameStore((s) => s.activatePup)
 
   const [challengeSkillId, setChallengeSkillId] = useState<string | null>(null)
+  const [challengeLoading, setChallengeLoading] = useState(false)
   const [challengeItems, setChallengeItems] = useState<Question[]>([])
   const [itemIndex, setItemIndex] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [pickedIndex, setPickedIndex] = useState<number | null>(null)
   const [challengeFailedScore, setChallengeFailedScore] = useState<number | null>(null)
+  const [justActivatedName, setJustActivatedName] = useState<string | null>(null)
   const [celebrate, setCelebrate] = useState(false)
 
   const earnedCount = skillsProgress.filter((k) => k.pupEarned).length
@@ -44,14 +50,20 @@ export function PupCollection() {
     const skill = SKILL_BY_ID[skillId]
     if (!skill) return
     play('tap')
-    const { getPreTest } = await import('@/content/questions')
-    const raw = getPreTest(skill.name).slice(0, 3).map((q) => shuffleQuestionOptions(q))
     setChallengeSkillId(skillId)
-    setChallengeItems(raw)
+    setChallengeLoading(true)
+    setChallengeItems([])
     setItemIndex(0)
     setCorrectCount(0)
     setPickedIndex(null)
     setChallengeFailedScore(null)
+    try {
+      const { getPreTest } = await import('@/content/questions')
+      const raw = getPreTest(skill.name).slice(0, 3).map((q) => shuffleQuestionOptions(q))
+      setChallengeItems(raw)
+    } finally {
+      setChallengeLoading(false)
+    }
   }
 
   function pickOption(optIdx: number) {
@@ -73,8 +85,10 @@ export function PupCollection() {
         setItemIndex((i) => i + 1)
         setPickedIndex(null)
       } else if (nextTotalCorrect >= challengeItems.length && challengeSkillId) {
+        const wonSkill = SKILL_BY_ID[challengeSkillId]
         activatePup(challengeSkillId)
         play('celebrate')
+        setJustActivatedName(wonSkill?.pup.name ?? 'Your pup')
         setCelebrate(true)
         window.setTimeout(() => setCelebrate(false), 3000)
         setChallengeSkillId(null)
@@ -110,6 +124,40 @@ export function PupCollection() {
             its hint skill for your missions!
           </p>
         </div>
+
+        {earnedCount === 0 && (
+          <StateFeedback
+            variant="empty"
+            compact
+            title="No helper pups collected yet"
+            reason="Pups join your collection when you finish every stage (Discussion, Easy, Medium, and Hard) at a Barangay Quezon stop."
+            nextStep="Start Level 1: Maricangcang Lake to rescue Max first!"
+            action={{
+              label: 'Go to Community Map',
+              onClick: () => navigate('/map'),
+            }}
+          />
+        )}
+
+        {justActivatedName && (
+          <StateFeedback
+            variant="success"
+            compact
+            title={`${justActivatedName} is now an active helper!`}
+            reason="You passed the 3/3 skill check and unlocked this pup's hint badge."
+            reassurance="Saved to your rescue team on this device."
+            nextStep="Tap the Pup Helper button anytime during an activity to use up to 3 hints."
+            action={{
+              label: 'Use in Community Map',
+              onClick: () => navigate('/map'),
+            }}
+            secondaryAction={{
+              label: 'Dismiss',
+              tone: 'soft',
+              onClick: () => setJustActivatedName(null),
+            }}
+          />
+        )}
 
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {SKILLS.map((skill) => {
@@ -202,7 +250,7 @@ export function PupCollection() {
                     <span>
                       {summary?.playable
                         ? `Finish Level ${summary.id} to collect`
-                        : 'Coming in Sessions 5–8'}
+                        : 'Coming in Sessions 6–8'}
                     </span>
                   </div>
                 )}
@@ -214,20 +262,31 @@ export function PupCollection() {
 
       {/* 3-Question Activation Challenge Sheet */}
       <Sheet
-        open={Boolean(activeChallengeSkill && currentQuestion)}
+        open={Boolean(activeChallengeSkill && (challengeLoading || currentQuestion))}
         onClose={() => {
           setChallengeSkillId(null)
+          setChallengeLoading(false)
           setChallengeItems([])
           setPickedIndex(null)
           setChallengeFailedScore(null)
         }}
         title={
           activeChallengeSkill
-            ? `Activate ${activeChallengeSkill.pup.name} (${itemIndex + 1}/${challengeItems.length})`
+            ? `Activate ${activeChallengeSkill.pup.name} (${Math.min(itemIndex + 1, Math.max(1, challengeItems.length))}/${Math.max(3, challengeItems.length)})`
             : 'Activate Pup'
         }
       >
-        {activeChallengeSkill && challengeFailedScore !== null ? (
+        {challengeLoading ? (
+          <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading check questions">
+            <Skeleton w="100%" h={84} radius="card" />
+            <SkeletonLines lines={2} h={18} />
+            <div className="flex flex-col gap-2">
+              <Skeleton w="100%" h={48} radius="card" />
+              <Skeleton w="100%" h={48} radius="card" />
+              <Skeleton w="100%" h={48} radius="card" />
+            </div>
+          </div>
+        ) : activeChallengeSkill && challengeFailedScore !== null ? (
           <div className="flex flex-col gap-4">
             <div className="rounded-[18px] border-2 border-yellow bg-yellow-soft p-4 text-indigo">
               <p className="font-display text-[18px] font-bold">Almost there!</p>

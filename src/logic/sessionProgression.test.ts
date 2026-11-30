@@ -53,7 +53,7 @@ describe('sessionProgression rules', () => {
     expect(completedStagesCount(progress)).toBe(4)
   })
 
-  it('never unlocks Coming Soon Levels 5-8 even if Level 4 completes', () => {
+  it('unlocks Level 5 when Level 4 completes and keeps Coming Soon Levels 6-8 locked', () => {
     const progress = freshSessionProgress()
     progress[4] = {
       ...progress[4]!,
@@ -62,7 +62,16 @@ describe('sessionProgression rules', () => {
       medium: { ...progress[4]!.medium, completed: true },
       hard: { ...progress[4]!.hard, completed: true },
     }
-    expect(isLevelUnlocked(5, progress, SESSION_SUMMARIES)).toBe(false)
+    expect(isLevelUnlocked(5, progress, SESSION_SUMMARIES)).toBe(true)
+
+    progress[5] = {
+      ...progress[5]!,
+      discussionDone: true,
+      easy: { ...progress[5]!.easy, completed: true },
+      medium: { ...progress[5]!.medium, completed: true },
+      hard: { ...progress[5]!.hard, completed: true },
+    }
+    expect(isLevelUnlocked(6, progress, SESSION_SUMMARIES)).toBe(false)
   })
 
   it('calculates stage coins with accuracy bonuses on first completion and flat replay bonus', () => {

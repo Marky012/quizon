@@ -1,0 +1,136 @@
+QUIZON! — MISSING ASSET GENERATION PROMPTS (LEVELS 2–5)
+==========================================================
+
+Status Summary
+--------------
+Already Complete in quizon/public/assets/:
+- PWA icons & favicon (icon-192.png, icon-512.png, icon-maskable-512.png,
+  apple-touch-icon.png, favicon.svg)
+- Player avatars (boy.png, girl.png) and 8 Woof helper pups (pups/*)
+- Community Map background (quest/community-map.webp)
+- Community Hub icons (quest/hub-map.webp, hub-pups.webp, hub-garage.webp,
+  hub-records.webp)
+- Cardo portraits (quest/cardo-idle/welcome/explain/celebrate/encourage/victory.webp)
+- Clue badge & level-complete frame (quest/clue-discovered.webp, level-complete-frame.webp)
+- Rescue Garage walls & items (quest/garage-wall-*.webp, garage-item-*.webp)
+- Level 1 scene: Maricangcang Lake (quest/scene-level-1.webp)
+- Generic fallback scene: Reading Corner (quest/scene-reading-corner.webp)
+
+What Is Still Needed
+--------------------
+Levels 2, 3, 4, and 5 currently share the generic Reading Corner banner.
+Generate the 7 packs below so every playable Barangay Quezon stop has its own
+scene, key story clue cards, and custom map marker badges.
+Note: Do NOT generate Levels 6–8 assets until SESSION-6..8.docx arrive.
+
+GLOBAL STYLE SUFFIX (Append to every prompt below)
+--------------------------------------------------
+"Original 2D educational game illustration for Grade 5 learners, warm and
+welcoming, clear silhouettes, rounded friendly forms, crisp clean outlines,
+bright but restrained palette (turquoise, sunny yellow, cream, deep indigo),
+high contrast, simple flat vector shapes with subtle texture only, no
+photorealism, no 3D, no heavy gradients, designed for a lightweight
+offline-first mobile PWA, readable at small phone size, no text, no letters,
+no numbers, no brand logos, no watermarks, no copyrighted character
+resemblance. Keep the composition uncluttered."
+
+--------------------------------------------------------------------------
+PROMPT 1 — LEVEL 2 SCENE: SIMIFRU BANANA FARM (scene-level-2.webp)
+Target size: 3:2 landscape (960 x 640 px), optimized WebP under 120 KB
+--------------------------------------------------------------------------
+Create an original 2D establishing illustration for an educational reading
+mission at Simifru Banana Farm in Barangay Quezon, Tagbina, Surigao del Sur.
+Show neat rows of healthy green banana trees bearing bunches of bananas, a
+clean rural farm path, baskets ready for harvest, gentle sunlit hills, and
+open sky with space for UI cards above and below. Keep the scene calm,
+respectful, and uncluttered. Do not include people, characters, text, signs,
+or watermarks.
+[Append GLOBAL STYLE SUFFIX]
+
+--------------------------------------------------------------------------
+PROMPT 2 — LEVEL 3 SCENE: QUEZON BARANGAY HALL (scene-level-3.webp)
+Target size: 3:2 landscape (960 x 640 px), optimized WebP under 120 KB
+--------------------------------------------------------------------------
+Create an original 2D establishing illustration of Quezon Barangay Hall in a
+rural Philippine community. Show a clean, welcoming single-story community
+hall building framed by tropical greenery, a neat open courtyard, an empty
+community bulletin board outside, and a paved walkway under a sunny sky. Leave
+visual breathing room for text cards above and below. Do not put any readable
+text, letters, flags with text, posters with words, people, or characters.
+[Append GLOBAL STYLE SUFFIX]
+
+--------------------------------------------------------------------------
+PROMPT 3 — LEVEL 4 SCENE: QUEZON TABOGS RESTAURANT (scene-level-4.webp)
+Target size: 3:2 landscape (960 x 640 px), optimized WebP under 120 KB
+--------------------------------------------------------------------------
+Create an original 2D establishing illustration of Quezon Tabogs Restaurant, a
+cozy neighborhood eatery. Show a warm, clean dining area with wooden tables,
+neatly arranged chairs, simple tableware, warm hanging lamps, and a counter in
+the background, with open space so UI overlays remain easy to read. Keep menu
+boards purely decorative shapes with zero readable words or numbers. Do not
+include people or characters.
+[Append GLOBAL STYLE SUFFIX]
+
+--------------------------------------------------------------------------
+PROMPT 4 — LEVEL 5 SCENE: SEMACIO STORE (scene-level-5.webp)
+Target size: 3:2 landscape (960 x 640 px), optimized WebP under 120 KB
+--------------------------------------------------------------------------
+Create an original 2D establishing illustration inside Semacio Store, a clean
+and friendly neighborhood variety store in Barangay Quezon. Show neat wooden
+shelves organized into three visual sections: food items (blank unlabelled
+tins, noodle packs, biscuit jars), school supplies (plain notebooks, crayons,
+pencils in cups), and household cleaning items (plain soap bars, detergent
+pouches), plus a tidy front counter with a woven shopping basket. Keep all
+packages colorful and simple with ZERO brand names, letters, price tags, or
+text. Do not include characters or people.
+[Append GLOBAL STYLE SUFFIX]
+
+--------------------------------------------------------------------------
+PROMPT 5 — LEVEL 4 CLUE ILLUSTRATION CARDS (clue-cards-level-4.png)
+Target size: 3 square panels side-by-side (each 256 x 256 px), transparent or
+cream background
+--------------------------------------------------------------------------
+Create a 3-panel flat 2D illustration sheet for a Grade 5 reading-clues game,
+each square panel with clean margins and zero text:
+- Panel 1: A dining table spot showing an empty ceramic plate with a clean fork
+  and napkin beside it, warm daylight.
+- Panel 2: A serving tray holding two steaming bowls of food and covered dishes
+  resting on a tidy counter.
+- Panel 3: An entrance mat with folded wet umbrellas and two pairs of damp
+  rain boots beside a doorway with soft rain drops visible outside the window.
+No people, no text, no arrows, no X/check symbols.
+[Append GLOBAL STYLE SUFFIX]
+
+--------------------------------------------------------------------------
+PROMPT 6 — LEVEL 5 SEMACIO STORE CATEGORY ICONS (store-shelves-level-5.png)
+Target size: 3 square icons side-by-side (each 256 x 256 px), transparent
+background
+--------------------------------------------------------------------------
+Create a 3-icon flat 2D vector sticker set for a neighborhood store reading
+activity, clean transparent background, zero text or labels:
+- Icon 1 (Food Products): An unlabelled tin can, a bowl of noodles, and crisp
+  biscuits grouped neatly together.
+- Icon 2 (School Supplies): A spiral notebook, three colorful crayons, and a
+  blue ballpoint pen grouped neatly together.
+- Icon 3 (Household Cleaning): A bar of soap, a bottle of shampoo, and a
+  detergent pouch grouped neatly together with sparkle accents.
+No words, no brand logos, no price numbers.
+[Append GLOBAL STYLE SUFFIX]
+
+--------------------------------------------------------------------------
+PROMPT 7 — COMMUNITY MAP BADGE MARKERS FOR LEVELS 2–5 (map-badges-2-5.png)
+Target size: 4 circular badge illustrations (each 96 x 96 px) on transparent
+background
+--------------------------------------------------------------------------
+Create 4 matching circular 2D map-marker badge illustrations in the exact
+chunky rounded style of QuizOn!'s Maricangcang Lake marker, no numbers or text:
+- Badge A (Level 2 — Simifru Banana Farm): Lush banana leaves with a bright
+  yellow banana bunch and farm path.
+- Badge B (Level 3 — Quezon Barangay Hall): Welcoming community hall roof and
+  courtyard entrance surrounded by greenery.
+- Badge C (Level 4 — Quezon Tabogs Restaurant): Cozy eatery awning with a
+  warm plate and spoon icon detail in the foreground.
+- Badge D (Level 5 — Semacio Store): Cheerful neighborhood store awning with
+  tidy colorful goods and a small shopping basket.
+Keep silhouettes bold so each badge reads clearly at 48 x 48 px on a phone.
+[Append GLOBAL STYLE SUFFIX]

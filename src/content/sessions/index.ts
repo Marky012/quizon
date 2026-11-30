@@ -3,10 +3,10 @@ import type { SessionLevelData, SessionSummary } from './types'
 /* ===========================================================================
    SESSION SUMMARIES & LAZY LOADER
    ---------------------------------------------------------------------------
-   Lightweight metadata for all 8 Community Map levels. Levels 1-4 hold full
-   authored content from SESSION-1..4.docx and are code-split via dynamic
-   imports so the initial bundle stays small. Levels 5-8 are Coming Soon
-   placeholders until the education collaborators deliver Sessions 5-8.
+   Lightweight metadata for all 8 Community Map levels. Levels 1-5 hold full
+   authored content from SESSION-1..5.docx and are code-split via dynamic
+   imports so the initial bundle stays small. Levels 6-8 are Coming Soon
+   placeholders until the education collaborators deliver Sessions 6-8.
    =========================================================================== */
 
 export const SESSION_SUMMARIES: readonly SessionSummary[] = [
@@ -56,14 +56,14 @@ export const SESSION_SUMMARIES: readonly SessionSummary[] = [
   },
   {
     id: 5,
-    locationName: 'Community Stop 5',
-    shortTopic: 'Session 5 (Coming Soon)',
-    competencyTitle: 'Upcoming Barangay Quezon Reading Mission',
+    locationName: 'Semacio Store',
+    shortTopic: 'Making Generalizations',
+    competencyTitle: 'Making Generalizations from Informational Texts',
     rewardPupId: 'kobe',
     skillId: 'key-details',
     sceneImage: '/assets/quest/scene-reading-corner.webp',
     mapPos: { x: 82.0, y: 48.8 },
-    playable: false,
+    playable: true,
   },
   {
     id: 6,
@@ -114,6 +114,8 @@ export async function loadSessionLevel(levelId: number): Promise<SessionLevelDat
       return (await import('./session3')).SESSION_3
     case 4:
       return (await import('./session4')).SESSION_4
+    case 5:
+      return (await import('./session5')).SESSION_5
     default:
       return null
   }

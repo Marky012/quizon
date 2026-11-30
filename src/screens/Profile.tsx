@@ -84,6 +84,7 @@ export function Profile() {
     returning ? storedGender : null,
   )
   const [fullName, setFullName] = useState(returning ? storedFullName : '')
+  const [fullNameTouched, setFullNameTouched] = useState(false)
   const [nickname, setNickname] = useState(returning ? storedNickname : '')
   const [panel, setPanel] = useState<0 | 1 | 2>(((returnPanel ?? 0) as 0 | 1 | 2))
 
@@ -98,6 +99,8 @@ export function Profile() {
   const chosen = CHARACTERS.find((c) => c.id === gender)
   const nameParts = words(fullName)
   const fullNameReady = nameParts.length >= 2
+  const fullNameInvalid =
+    !fullNameReady && (fullName.trim().length > 0 || fullNameTouched)
   const firstName = nameParts[0] ?? ''
   /* The nickname falls back to the first name, so the learner can never end
      up with nothing to be called. */
@@ -273,8 +276,12 @@ export function Profile() {
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
+              onBlur={() => setFullNameTouched(true)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && fullNameReady) toNickname()
+                if (e.key === 'Enter') {
+                  if (fullNameReady) toNickname()
+                  else setFullNameTouched(true)
+                }
               }}
               autoFocus
               autoComplete="name"
@@ -283,17 +290,27 @@ export function Profile() {
               maxLength={MAX_FULL_NAME}
               enterKeyHint="next"
               aria-label="Your full name"
+              aria-invalid={fullNameInvalid}
               aria-describedby="full-name-hint"
               placeholder="First name and last name"
-              className="w-full rounded-[14px] bg-cream px-4 py-3 font-display text-[20px] leading-7 text-indigo shadow-[inset_0_2px_0_0_rgba(26,43,76,0.1)] placeholder:text-indigo/35 focus:outline-3 focus:outline-[var(--color-focus)]"
+              className={`w-full rounded-[14px] bg-cream px-4 py-3 font-display text-[20px] leading-7 text-indigo shadow-[inset_0_2px_0_0_rgba(26,43,76,0.1)] placeholder:text-indigo/35 focus:outline-3 focus:outline-[var(--color-focus)] ${
+                fullNameInvalid ? 'ring-2 ring-coral' : fullNameReady ? 'ring-2 ring-lime' : ''
+              }`}
             />
             {/* THE HINT IS LIVE, and it is the rule. The button stays disabled
                 until there are two words, so the screen has to say what it is
                 waiting for rather than just looking broken. */}
-            <p id="full-name-hint" className="mt-2 text-sm leading-5 text-navy/80">
+            <p
+              id="full-name-hint"
+              className={`mt-2 text-sm leading-5 font-semibold ${
+                fullNameInvalid ? 'text-navy' : fullNameReady ? 'text-indigo' : 'text-navy/80'
+              }`}
+            >
               {fullNameReady
-                ? 'Your teacher will see this name.'
-                : 'First name and last name, please.'}
+                ? '✓ Looks great! Your teacher will see this name.'
+                : fullNameInvalid
+                  ? 'Please add your last name too (example: Maria Santos).'
+                  : 'First name and last name, please.'}
             </p>
           </div>
 
@@ -343,11 +360,14 @@ export function Profile() {
               maxLength={MAX_NICKNAME}
               enterKeyHint="done"
               aria-label="Your nickname"
+              aria-describedby="nickname-hint"
               placeholder="e.g. Gab or Mia"
               className="w-full rounded-[14px] bg-cream px-4 py-3 font-display text-[22px] leading-7 text-indigo shadow-[inset_0_2px_0_0_rgba(26,43,76,0.1)] placeholder:text-indigo/35 focus:outline-3 focus:outline-[var(--color-focus)]"
             />
-            <p className="mt-2 text-sm text-navy/80">
-              {nickname.length} / {MAX_NICKNAME} letters
+            <p id="nickname-hint" className="mt-2 text-sm text-navy/80">
+              {nickname.trim().length === 0
+                ? `Leave blank to use "${firstName}" (${nickname.length} / ${MAX_NICKNAME})`
+                : `${nickname.length} / ${MAX_NICKNAME} letters`}
             </p>
           </div>
 

@@ -5,12 +5,13 @@ import { SESSION_1 } from './session1'
 import { SESSION_2 } from './session2'
 import { SESSION_3 } from './session3'
 import { SESSION_4 } from './session4'
+import { SESSION_5 } from './session5'
 import { SessionLevelDataSchema } from './types'
 
-const SESSIONS = [SESSION_1, SESSION_2, SESSION_3, SESSION_4] as const
+const SESSIONS = [SESSION_1, SESSION_2, SESSION_3, SESSION_4, SESSION_5] as const
 
 describe('SESSION_SUMMARIES', () => {
-  it('lists all 8 community levels with 1-4 playable and 5-8 coming soon', () => {
+  it('lists all 8 community levels with 1-5 playable and 6-8 coming soon', () => {
     expect(SESSION_SUMMARIES).toHaveLength(8)
     expect(SESSION_SUMMARIES.map((s) => s.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
     for (const s of SESSION_SUMMARIES) {
@@ -18,21 +19,21 @@ describe('SESSION_SUMMARIES', () => {
       expect(SKILL_BY_ID).toHaveProperty(s.skillId)
       expect(s.mapPos.x).toBeGreaterThan(0)
       expect(s.mapPos.y).toBeGreaterThan(0)
-      expect(s.playable).toBe(s.id <= 4)
+      expect(s.playable).toBe(s.id <= 5)
     }
   })
 
-  it('loads Sessions 1-4 dynamically and returns null for 5-8', async () => {
-    for (const id of [1, 2, 3, 4]) {
+  it('loads Sessions 1-5 dynamically and returns null for 6-8', async () => {
+    for (const id of [1, 2, 3, 4, 5]) {
       const loaded = await loadSessionLevel(id)
       expect(loaded?.id).toBe(id)
     }
-    expect(await loadSessionLevel(5)).toBeNull()
+    expect(await loadSessionLevel(6)).toBeNull()
     expect(await loadSessionLevel(99)).toBeNull()
   })
 })
 
-describe('Sessions 1-4 content integrity', () => {
+describe('Sessions 1-5 content integrity', () => {
   it.each(SESSIONS)('Level $id ($locationName) passes schema and referential checks', (level) => {
     const parsed = SessionLevelDataSchema.safeParse(level)
     expect(parsed.success, parsed.success ? '' : parsed.error.message).toBe(true)
@@ -85,6 +86,12 @@ describe('Sessions 1-4 content integrity', () => {
         } else if (step.kind === 'two-step-vault') {
           expect(step.step1Options.some((o) => o.id === step.step1CorrectId)).toBe(true)
           expect(step.step2Options.some((o) => o.id === step.step2CorrectId)).toBe(true)
+        } else if (step.kind === 'sentence-builder') {
+          for (const part of step.parts) {
+            expect(part.options.some((o) => o.id === part.correctId), `${step.id} ${part.id}`).toBe(
+              true,
+            )
+          }
         }
       }
     }

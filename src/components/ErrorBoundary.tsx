@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { ScreenFrame } from './ScreenFrame'
+import { StateFeedback } from './StateFeedback'
 
 /* ===========================================================================
    ERROR BOUNDARY
@@ -66,23 +67,27 @@ export class ErrorBoundary extends Component<Props, State> {
             onClick={() => window.location.reload()}
             className="btn-chunky w-full bg-turquoise py-4 text-[19px] text-on-turquoise"
           >
-            Start again
+            Try opening again
           </button>
         }
       >
         <div className="flex flex-col gap-3">
-          {/* Warm, and never the word FAILED (art bible 13.3). A child did not
-              break anything and should not be told they did. */}
-          <p className="card-cream bg-yellow-soft p-4 text-[19px] leading-7 text-indigo">
-            This part did not open. Let&apos;s try it one more time.
-          </p>
-          <p className="text-[15px] leading-6 text-navy/80">
-            Your work is saved. Anything you finished is still here.
-          </p>
+          <StateFeedback
+            variant="error"
+            title="This screen could not open right now"
+            reason="That was our hiccup while opening this page — you did not break anything."
+            reassurance="All your coins, pups, and mission progress are safely saved on this device."
+            nextStep="Tap below to try opening this page again, or go back to the Community Hub."
+            secondaryAction={{
+              label: 'Go to Community Hub',
+              tone: 'soft',
+              onClick: () => window.location.assign('/hub'),
+            }}
+          />
           {/* The technical detail is present but not shouted: available for a
               teacher reading the screen, not displayed to a learner. */}
           <details className="text-sm text-navy/70">
-            <summary className="cursor-pointer">Details</summary>
+            <summary className="cursor-pointer">Details for your teacher</summary>
             <pre className="mt-2 overflow-x-auto whitespace-pre-wrap">{error.message}</pre>
           </details>
         </div>

@@ -63,7 +63,7 @@ export const DEV_GROUPS: DevGroup[] = [
   {
     group: 'Community Hub & Sessions',
     screens: [
-      { path: '/map', label: 'Community Map', note: 'Barangay Quezon map with Levels 1-4 playable and 5-8 coming soon.' },
+      { path: '/map', label: 'Community Map', note: 'Barangay Quezon map with Levels 1-5 playable and 6-8 coming soon.' },
       { path: '/pups', label: 'Pup Collection', note: 'Collected pups, activation challenge, and active helpers.' },
       { path: '/garage', label: 'Rescue Garage', note: '2D wall variants and decorative items bought with mission coins.' },
       { path: '/record', label: 'Mission Records', note: 'Skill mastery table, Community Missions summary, and sync.' },
@@ -73,6 +73,7 @@ export const DEV_GROUPS: DevGroup[] = [
       { path: '/level/2', label: 'Level 2: Simifru Banana Farm', note: 'News Report Structure & 5W1H.' },
       { path: '/level/3', label: 'Level 3: Quezon Barangay Hall', note: "Author's Purpose mission." },
       { path: '/level/4', label: 'Level 4: Quezon Tabogs Restaurant', note: 'Drawing Conclusions mission.' },
+      { path: '/level/5', label: 'Level 5: Semacio Store', note: 'Making Generalizations mission.' },
       { path: '/level/nonsense', label: 'Level - bad id', note: 'Must show invalid level message.' },
     ],
   },
@@ -396,7 +397,7 @@ export const DEV_PRESETS: DevPreset[] = [
   {
     id: 'everything',
     label: 'Everything done',
-    note: 'All lessons, all pups active, Levels 1-4 completed, Rescue Garage stocked, plus a Hard attempt.',
+    note: 'All lessons, all pups active, Levels 1-5 completed, Rescue Garage stocked, plus a Hard attempt.',
     lands: '/hub',
     build: async () => {
       const hardAttempt = await liveAttempt('hard', 3, 2)
@@ -406,7 +407,7 @@ export const DEV_PRESETS: DevPreset[] = [
         hard: [attempt(90)],
       })
       const sessionProgress: Record<number, SessionLevelProgress> = freshSessionProgress()
-      for (const id of [1, 2, 3, 4]) {
+      for (const id of [1, 2, 3, 4, 5]) {
         sessionProgress[id] = {
           discussionDone: true,
           easy: { completed: true, bestScore: 100, attempts: 1, independentCorrect: 4, totalAnswered: 4, hintsUsed: 0 },
