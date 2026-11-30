@@ -351,6 +351,18 @@ export function LevelHub() {
       >
         {lockedStage && (() => {
           const prereq = PREREQ_STAGE[lockedStage]
+          const nextUnlockedStageId: SessionStageId = !lp?.discussionDone
+            ? 'discussion'
+            : !lp?.easy.completed
+              ? 'easy'
+              : !lp?.medium.completed
+                ? 'medium'
+                : 'hard'
+          const actionStage =
+            prereq && isStageUnlocked(summary.id, prereq.id, sessionProgress, SESSION_SUMMARIES)
+              ? prereq
+              : { id: nextUnlockedStageId, label: STAGE_LABEL[nextUnlockedStageId] }
+
           return (
             <StateFeedback
               variant="locked"
@@ -365,17 +377,18 @@ export function LevelHub() {
                   ? `Activities unlock step by step so Cardo's clues stay clear. Finish ${prereq.label} to unlock ${STAGE_LABEL[lockedStage]}.`
                   : 'Complete the previous step to open this activity.'
               }
-              action={
-                prereq
-                  ? {
-                      label: `Open ${prereq.label} now`,
-                      onClick: () => {
-                        setLockedStage(null)
-                        navigate(`/level/${summary.id}/${prereq.id}`)
-                      },
-                    }
+              nextStep={
+                actionStage.id !== prereq?.id
+                  ? `Your next open step here is ${actionStage.label}.`
                   : undefined
               }
+              action={{
+                label: `Open ${actionStage.label} now`,
+                onClick: () => {
+                  setLockedStage(null)
+                  navigate(`/level/${summary.id}/${actionStage.id}`)
+                },
+              }}
               secondaryAction={{
                 label: 'Stay here',
                 tone: 'soft',

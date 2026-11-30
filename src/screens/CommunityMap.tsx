@@ -7,7 +7,7 @@ import { ScreenFrame, useBack } from '@/components/ScreenFrame'
 import { Sheet } from '@/components/Sheet'
 import { StateFeedback } from '@/components/StateFeedback'
 import { PUP_BY_ID } from '@/content/manifest'
-import { SESSION_SUMMARIES } from '@/content/sessions'
+import { getSessionSummary, SESSION_SUMMARIES } from '@/content/sessions'
 import type { SessionSummary } from '@/content/sessions/types'
 import { prefetchForPath } from '@/lazyRoutes'
 import { buzz, play } from '@/lib/audio'
@@ -431,50 +431,47 @@ export function CommunityMap() {
         onClose={() => setLockedInfo(null)}
         title={lockedInfo ? `Level ${lockedInfo.id}: ${lockedInfo.locationName}` : 'Locked'}
       >
-        {lockedInfo && (
-          <StateFeedback
-            variant="locked"
-            compact
-            title={
-              !lockedInfo.playable
-                ? 'This mission is coming soon!'
-                : `Finish Level ${lockedInfo.id - 1} first`
-            }
-            reason={
-              !lockedInfo.playable
-                ? 'Sessions 6–8 will unlock here once your teachers finish adding the next community stories.'
-                : `To unlock ${lockedInfo.locationName}, finish Discussion, Easy, Medium, and Hard in Level ${lockedInfo.id - 1} first.`
-            }
-            nextStep={
-              !lockedInfo.playable
-                ? `You can keep exploring ${highestUnlockedPlayable.locationName} right now.`
-                : `Jump straight to Level ${lockedInfo.id - 1} to keep unlocking the map!`
-            }
-            action={
-              lockedInfo.playable
-                ? {
-                    label: `Go to Level ${lockedInfo.id - 1}`,
-                    onClick: () => {
-                      const prevId = Math.max(1, lockedInfo.id - 1)
-                      setLockedInfo(null)
-                      navigate(`/level/${prevId}`)
-                    },
-                  }
-                : {
-                    label: `Go to Level ${highestUnlockedPlayable.id}`,
-                    onClick: () => {
-                      setLockedInfo(null)
-                      navigate(`/level/${highestUnlockedPlayable.id}`)
-                    },
-                  }
-            }
-            secondaryAction={{
-              label: 'Stay on Map',
-              tone: 'soft',
-              onClick: () => setLockedInfo(null),
-            }}
-          />
-        )}
+        {lockedInfo && (() => {
+          const prevSummary =
+            lockedInfo.playable && lockedInfo.id > 1
+              ? getSessionSummary(lockedInfo.id - 1)
+              : null
+          const targetLevel =
+            prevSummary &&
+            isLevelUnlocked(prevSummary.id, sessionProgress, SESSION_SUMMARIES)
+              ? prevSummary
+              : highestUnlockedPlayable
+
+          return (
+            <StateFeedback
+              variant="locked"
+              compact
+              title={
+                !lockedInfo.playable
+                  ? 'This mission is coming soon!'
+                  : `Finish Level ${lockedInfo.id - 1} first`
+              }
+              reason={
+                !lockedInfo.playable
+                  ? 'Sessions 6–8 will unlock here once your teachers finish adding the next community stories.'
+                  : `To unlock ${lockedInfo.locationName}, finish Discussion, Easy, Medium, and Hard in Level ${lockedInfo.id - 1} first.`
+              }
+              nextStep={`Jump straight to Level ${targetLevel.id}: ${targetLevel.locationName} to keep unlocking the map!`}
+              action={{
+                label: `Go to Level ${targetLevel.id}: ${targetLevel.locationName}`,
+                onClick: () => {
+                  setLockedInfo(null)
+                  navigate(`/level/${targetLevel.id}`)
+                },
+              }}
+              secondaryAction={{
+                label: 'Stay on Map',
+                tone: 'soft',
+                onClick: () => setLockedInfo(null),
+              }}
+            />
+          )
+        })()}
       </Sheet>
     </ScreenFrame>
   )
