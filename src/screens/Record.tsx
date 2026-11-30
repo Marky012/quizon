@@ -7,8 +7,10 @@ import { SkillSymbol } from '@/components/SkillSymbol'
 import { SyncBadge } from '@/components/SyncBadge'
 import { FEATURES } from '@/constants/features'
 import { SKILLS } from '@/content/manifest'
+import { SESSION_SUMMARIES } from '@/content/sessions'
 import { TIER_ORDER } from '@/content/world'
 import { attemptsLeft, bestScore, isPassing } from '@/logic/scoring'
+import { isLevelComplete } from '@/logic/sessionProgression'
 import { syncNow } from '@/sync/manager'
 import { useGameStore } from '@/store/gameStore'
 
@@ -34,6 +36,8 @@ export function Record() {
   const skills = useGameStore((s) => s.skills)
   const tiers = useGameStore((s) => s.tiers)
   const missed = useGameStore((s) => s.skillMissedCount)
+  const sessionProgress = useGameStore((s) => s.sessionProgress)
+  const coins = useGameStore((s) => s.coins)
 
   const rows = useMemo(
     () =>
@@ -171,6 +175,60 @@ export function Record() {
       </table>
 </div>
 </section>
+
+      <section className="mx-auto mt-5 w-full max-w-3xl rounded-[24px] bg-cream p-4 shadow-[0_14px_28px_-18px_rgb(8_12_52/0.7)] ring-1 ring-navy/10 sm:p-5">
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <h2 className="text-[20px] text-indigo">Community Missions</h2>
+          <span className="rounded-pill bg-yellow px-2.5 py-0.5 text-[12px] font-extrabold text-indigo">
+            ● {coins} coins
+          </span>
+        </div>
+        <ul className="flex flex-col gap-2">
+          {SESSION_SUMMARIES.filter((s) => s.playable).map((summary) => {
+            const lp = sessionProgress[summary.id]
+            const done = isLevelComplete(lp)
+            const indep =
+              (lp?.easy.independentCorrect ?? 0) +
+              (lp?.medium.independentCorrect ?? 0) +
+              (lp?.hard.independentCorrect ?? 0)
+            const totalAns =
+              (lp?.easy.totalAnswered ?? 0) +
+              (lp?.medium.totalAnswered ?? 0) +
+              (lp?.hard.totalAnswered ?? 0)
+            const hints =
+              (lp?.easy.hintsUsed ?? 0) +
+              (lp?.medium.hintsUsed ?? 0) +
+              (lp?.hard.hintsUsed ?? 0)
+            return (
+              <li
+                key={summary.id}
+                className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-navy/15 py-2"
+              >
+                <div>
+                  <span className="font-bold text-indigo">
+                    Level {summary.id}: {summary.locationName}
+                  </span>
+                  <span className="block text-[12px] text-navy/75">
+                    {summary.shortTopic} · {done ? 'Completed' : lp?.discussionDone ? 'In progress' : 'Not started'}
+                  </span>
+                </div>
+                <div className="text-right text-[13px] font-bold text-indigo tabular-nums">
+                  {totalAns > 0 ? (
+                    <>
+                      <span>{indep}/{totalAns} independent</span>
+                      <span className="block text-[12px] text-navy/75">
+                        {hints} pup hint{hints === 1 ? '' : 's'} used
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-navy/60">Not attempted</span>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
 
       <section className="mx-auto mt-5 w-full max-w-3xl rounded-[24px] bg-cream p-4 shadow-[0_14px_28px_-18px_rgb(8_12_52/0.7)] ring-1 ring-navy/10 sm:p-5">
 <h2 className="mb-2 text-[20px] text-indigo">Levels</h2>

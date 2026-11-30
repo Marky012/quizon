@@ -5,13 +5,18 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   ArenaFallback,
   DevFallback,
+  GarageFallback,
   HubFallback,
   IntroFallback,
+  LevelHubFallback,
+  MapFallback,
   PreTestFallback,
   ProfileFallback,
+  PupsFallback,
   QuizFallback,
   RecordFallback,
   ResultFallback,
+  SessionActivityFallback,
   SettingsFallback,
   SkillLessonFallback,
   SkillsFallback,
@@ -19,17 +24,23 @@ import {
 } from '@/components/RouteFallback'
 import { SKILLS } from '@/content/manifest'
 import { SPECIES_NAME } from '@/content/schemas'
+import { SESSION_SUMMARIES } from '@/content/sessions'
 import { TIER_ORDER, WORLD } from '@/content/world'
 import {
   ArenaRoute,
+  GarageRoute,
   HubRoute,
   IntroRoute,
   lazyRoute,
+  LevelHubRoute,
+  MapRoute,
   PreTestRoute,
   ProfileRoute,
+  PupsRoute,
   QuizRoute,
   RecordRoute,
   ResultRoute,
+  SessionActivityRoute,
   SettingsRoute,
   SkillLessonRoute,
   SkillsRoute,
@@ -187,6 +198,41 @@ const SPECS: Spec[] = [
     element: <DevFallback />,
     title: 'Dev bypass',
   },
+  {
+    name: 'community map',
+    pattern: '/map',
+    initial: '/map',
+    element: <MapFallback />,
+    title: 'Community Map',
+  },
+  {
+    name: 'level hub',
+    pattern: '/level/:levelId',
+    initial: '/level/1',
+    element: <LevelHubFallback />,
+    title: SESSION_SUMMARIES[0]!.locationName,
+  },
+  {
+    name: 'session activity',
+    pattern: '/level/:levelId/:stage',
+    initial: '/level/1/discussion',
+    element: <SessionActivityFallback />,
+    title: SESSION_SUMMARIES[0]!.locationName,
+  },
+  {
+    name: 'pup collection',
+    pattern: '/pups',
+    initial: '/pups',
+    element: <PupsFallback />,
+    title: 'Pup Collection',
+  },
+  {
+    name: 'rescue garage',
+    pattern: '/garage',
+    initial: '/garage',
+    element: <GarageFallback />,
+    title: 'Rescue Garage',
+  },
 ]
 
 beforeEach(() => {
@@ -260,6 +306,20 @@ describe('invalid params mirror the screens\' own guards', () => {
     expect(subtitle()).toBeNull()
     expect(container.querySelector('button[aria-label="Go back"]')).toBeNull()
   })
+
+  it('a bad level id draws the level hub guard', () => {
+    mount('/level/:levelId', '/level/99', <LevelHubFallback />)
+    expect(heading()).toBe('Level')
+    expect(subtitle()).toBeNull()
+    expect(container.querySelector('button[aria-label="Go back"]')).toBeTruthy()
+  })
+
+  it('a bad session stage draws the mission guard', () => {
+    mount('/level/:levelId/:stage', '/level/1/nope', <SessionActivityFallback />)
+    expect(heading()).toBe('Mission')
+    expect(subtitle()).toBeNull()
+    expect(container.querySelector('button[aria-label="Go back"]')).toBeTruthy()
+  })
 })
 
 describe('the loading announcement', () => {
@@ -305,23 +365,23 @@ describe('shape', () => {
     expect(container.querySelectorAll('main li.card-cream')).toHaveLength(2)
   })
 
-  it('hub draws three stage cards over the real grass bench', () => {
+  it('hub draws four stage cards over the real grass bench', () => {
     mount('/hub', '/hub', <HubFallback />)
-    expect(container.querySelectorAll('.stage-card')).toHaveLength(3)
+    expect(container.querySelectorAll('.stage-card')).toHaveLength(4)
     expect(container.querySelector('img[src$="grass.png"]')).toBeTruthy()
   })
 })
 
 describe('store-driven conditionals', () => {
-  it('hub withholds the third card\'s progress row until something is answered', () => {
+  it('hub withholds the fourth card\'s progress row until something is answered', () => {
     mount('/hub', '/hub', <HubFallback />)
-    // Lessons and levels always have a row; the chronicle does not at 0 answers.
-    expect(container.querySelectorAll('.stage-progress')).toHaveLength(2)
+    // Map, Pups, and Garage always have a row; Mission Records does not at 0 answers.
+    expect(container.querySelectorAll('.stage-progress')).toHaveLength(3)
 
     act(() => {
       useGameStore.setState({ totals: { correct: 4, incorrect: 2 } })
     })
-    expect(container.querySelectorAll('.stage-progress')).toHaveLength(3)
+    expect(container.querySelectorAll('.stage-progress')).toHaveLength(4)
   })
 
   it('skills reports the real lesson count once a lesson is complete', () => {
@@ -390,6 +450,11 @@ describe('route table wiring', () => {
     expect(ResultRoute.fallback).toBe(ResultFallback)
     expect(RecordRoute.fallback).toBe(RecordFallback)
     expect(SettingsRoute.fallback).toBe(SettingsFallback)
+    expect(MapRoute.fallback).toBe(MapFallback)
+    expect(LevelHubRoute.fallback).toBe(LevelHubFallback)
+    expect(SessionActivityRoute.fallback).toBe(SessionActivityFallback)
+    expect(PupsRoute.fallback).toBe(PupsFallback)
+    expect(GarageRoute.fallback).toBe(GarageFallback)
   })
 
   it('renders a prefetched route synchronously without flashing its skeleton fallback', async () => {

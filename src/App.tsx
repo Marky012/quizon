@@ -10,14 +10,19 @@ import { Boot } from '@/screens/Boot'
 
 import {
   ArenaRoute,
+  GarageRoute,
   HubRoute,
   IntroRoute,
   lazyRoute,
+  LevelHubRoute,
+  MapRoute,
   PreTestRoute,
   ProfileRoute,
+  PupsRoute,
   QuizRoute,
   RecordRoute,
   ResultRoute,
+  SessionActivityRoute,
   SettingsRoute,
   SkillLessonRoute,
   SkillsRoute,
@@ -199,6 +204,13 @@ export function App() {
         <Route path="/intro" element={<LazyScreen route={IntroRoute} />} />
         <Route path="/hub" element={<LazyScreen route={HubRoute} />} />
 
+        {/* Community Hub & 8-Level Mission Flow */}
+        <Route path="/map" element={<LazyScreen route={MapRoute} />} />
+        <Route path="/level/:levelId" element={<LazyScreen route={LevelHubRoute} />} />
+        <Route path="/level/:levelId/:stage" element={<LazyScreen route={SessionActivityRoute} />} />
+        <Route path="/pups" element={<LazyScreen route={PupsRoute} />} />
+        <Route path="/garage" element={<LazyScreen route={GarageRoute} />} />
+
         <Route path="/skills" element={<LazyScreen route={SkillsRoute} />} />
         <Route path="/skill/:id" element={<LazyScreen route={SkillLessonRoute} />} />
         <Route path="/pretest/:id" element={<LazyScreen route={PreTestRoute} />} />
@@ -209,14 +221,9 @@ export function App() {
         <Route path="/record" element={<LazyScreen route={RecordRoute} />} />
         <Route path="/settings" element={<LazyScreen route={SettingsRoute} />} />
 
-        {/* Legacy paths from before the 2026-10-03 renames. Kept so an old
-            bookmark or a teacher's printed handout still lands somewhere real
-            instead of on the not-found screen. */}
-        <Route path="/challenges" element={<Navigate to="/arena" replace />} />
-        {/* Used to point at /pups, which no longer exists. The pack now sits on
-            the Hub's grass bench, so that is where the old link belongs. */}
-        <Route path="/bantayan" element={<Navigate to="/hub" replace />} />
-        <Route path="/pups" element={<Navigate to="/hub" replace />} />
+        {/* Legacy paths kept so old bookmarks still land cleanly. */}
+        <Route path="/challenges" element={<Navigate to="/map" replace />} />
+        <Route path="/bantayan" element={<Navigate to="/pups" replace />} />
         <Route path="/progress" element={<Navigate to="/record" replace />} />
 
         {/* Dev only. Absent from the learner build; present only when

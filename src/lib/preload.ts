@@ -90,6 +90,21 @@ const ART: readonly string[] = [
   '/assets/teacher/teacher-happy.png',
   '/assets/teacher/teacher-support.png',
   '/assets/teacher/teacher-hint.png',
+  '/assets/quest/community-map.webp',
+  '/assets/quest/hub-map.webp',
+  '/assets/quest/hub-pups.webp',
+  '/assets/quest/hub-garage.webp',
+  '/assets/quest/hub-records.webp',
+  '/assets/quest/cardo-idle.webp',
+  '/assets/quest/cardo-welcome.webp',
+  '/assets/quest/cardo-explain.webp',
+  '/assets/quest/cardo-celebrate.webp',
+  '/assets/quest/cardo-encourage.webp',
+  '/assets/quest/cardo-victory.webp',
+  '/assets/quest/scene-level-1.webp',
+  '/assets/quest/scene-reading-corner.webp',
+  '/assets/quest/clue-discovered.webp',
+  '/assets/quest/level-complete-frame.webp',
 ]
 
 function delay(ms: number): Promise<void> {

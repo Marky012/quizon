@@ -1,3 +1,4 @@
+import { completedStagesCount } from '@/logic/sessionProgression'
 import { useGameStore } from '@/store/gameStore'
 import { postPayload, syncConfigured, syncEndpoint, SyncError } from './client'
 import { buildSyncPayload, progressSignature } from './payload'
@@ -78,6 +79,7 @@ function currentSignature(): string | null {
     skills: s.skills,
     tiers: s.tiers,
     totals: s.totals,
+    sessionDoneCount: completedStagesCount(s.sessionProgress),
   })
 }
 
@@ -236,6 +238,7 @@ export function startSync(opts: SyncOptions = {}): void {
       skills: s.skills,
       tiers: s.tiers,
       totals: s.totals,
+      sessionDoneCount: completedStagesCount(s.sessionProgress),
     })
     if (signature === lastSignature) return
     lastSignature = signature

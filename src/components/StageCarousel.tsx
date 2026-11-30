@@ -213,7 +213,9 @@ export function StageCarousel({
            header and the grass was taller than the glass, so the grass and the
            pups' names fell below the fold. The vh-based clamp only applies from
            lg, so the phone keeps its exact 380px card. */
-        className="relative -mx-4 flex snap-x snap-mandatory items-center gap-3 overflow-x-auto px-4 pb-1 [--card-h:380px] [scrollbar-width:none] lg:snap-none lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:[--card-h:clamp(220px,34vh,380px)] [&::-webkit-scrollbar]:hidden"
+        className={`relative -mx-4 flex snap-x snap-mandatory items-center gap-3 overflow-x-auto px-4 pb-1 [--card-h:380px] [scrollbar-width:none] lg:snap-none lg:grid ${
+          cards.length >= 4 ? 'lg:grid-cols-4 lg:gap-4' : 'lg:grid-cols-3 lg:gap-6'
+        } lg:overflow-visible lg:[--card-h:clamp(220px,34vh,380px)] [&::-webkit-scrollbar]:hidden`}
       >
         {/* Half-a-viewport spacers at both ends, and they are load-bearing.
 

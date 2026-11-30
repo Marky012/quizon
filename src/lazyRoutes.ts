@@ -1,13 +1,18 @@
 import { createElement, lazy, type ComponentType } from 'react'
 import {
   ArenaFallback,
+  GarageFallback,
   HubFallback,
   IntroFallback,
+  LevelHubFallback,
+  MapFallback,
   PreTestFallback,
   ProfileFallback,
+  PupsFallback,
   QuizFallback,
   RecordFallback,
   ResultFallback,
+  SessionActivityFallback,
   SettingsFallback,
   SkillLessonFallback,
   SkillsFallback,
@@ -161,6 +166,29 @@ export const SettingsRoute = lazyRoute(
   SettingsFallback,
 )
 
+/* --- Community Hub & Sessions --------------------------------------------- */
+
+export const MapRoute = lazyRoute(
+  () => import('@/screens/CommunityMap').then((m) => ({ default: m.CommunityMap })),
+  MapFallback,
+)
+export const LevelHubRoute = lazyRoute(
+  () => import('@/screens/LevelHub').then((m) => ({ default: m.LevelHub })),
+  LevelHubFallback,
+)
+export const SessionActivityRoute = lazyRoute(
+  () => import('@/screens/SessionActivity').then((m) => ({ default: m.SessionActivity })),
+  SessionActivityFallback,
+)
+export const PupsRoute = lazyRoute(
+  () => import('@/screens/PupCollection').then((m) => ({ default: m.PupCollection })),
+  PupsFallback,
+)
+export const GarageRoute = lazyRoute(
+  () => import('@/screens/RescueGarage').then((m) => ({ default: m.RescueGarage })),
+  GarageFallback,
+)
+
 /**
  * Eager on purpose, and imported directly by App rather than declared here.
  *
@@ -177,6 +205,9 @@ const BY_PATH: Record<string, LazyRoute> = {
   '/profile': ProfileRoute,
   '/intro': IntroRoute,
   '/hub': HubRoute,
+  '/map': MapRoute,
+  '/pups': PupsRoute,
+  '/garage': GarageRoute,
   '/skills': SkillsRoute,
   '/arena': ArenaRoute,
   '/record': RecordRoute,
@@ -189,6 +220,7 @@ const BY_PATH: Record<string, LazyRoute> = {
  * path like /quiz/ does not accidentally match.
  */
 const BY_PREFIX: ReadonlyArray<readonly [string, LazyRoute]> = [
+  ['/level/', LevelHubRoute],
   ['/quiz/', QuizRoute],
   ['/result/', ResultRoute],
   ['/skill/', SkillLessonRoute],
@@ -212,6 +244,11 @@ export const ALL_ROUTES: readonly LazyRoute[] = [
   ProfileRoute,
   IntroRoute,
   HubRoute,
+  MapRoute,
+  LevelHubRoute,
+  SessionActivityRoute,
+  PupsRoute,
+  GarageRoute,
   SkillsRoute,
   SkillLessonRoute,
   PreTestRoute,
@@ -243,6 +280,17 @@ export function prefetchForPath(path: string): void {
   if (exact) {
     void exact.prefetch()
     return
+  }
+  if (path.startsWith('/level/')) {
+    const parts = path.split('/').filter(Boolean)
+    if (parts.length >= 3) {
+      void SessionActivityRoute.prefetch()
+      return
+    }
+    if (parts.length === 2) {
+      void LevelHubRoute.prefetch()
+      return
+    }
   }
   for (const [prefix, route] of BY_PREFIX) {
     if (path.startsWith(prefix) && path.length > prefix.length) {
