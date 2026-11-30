@@ -1,32 +1,29 @@
-import { useCallback, useEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { CrossGlyph } from './LessonParts'
 
 /* ===========================================================================
-   SHEET - the modal that rises from the bottom.
+   SHEET - the modal drawer that rises from the bottom.
 
-   Used for the helper picker and the hint card. Deliberately NOT a centred
-   dialog: on a 320x568 phone held in two small hands, the bottom of the screen
-   is easier to reach and the thumb does not cover the content.
+   Used for the helper picker, hint card, locked explanations, activation
+   checks, and switch-learner confirmation. Deliberately NOT a centred dialog:
+   on a 320x568 phone held in two small hands, the bottom of the screen is
+   easier to reach and the thumb does not cover the content.
 
-   THE FOCUS TRAP IS REAL, AND IT IS LOAD-BEARING. The previous version
-   documented a trap and did not implement one: Escape closed the sheet and Tab
-   walked straight out into the inert page behind, so a keyboard learner could
-   end up tapping answer options of a quiz they could not see, behind a modal.
-   Three pieces, all required:
-
-     1. MOVE FOCUS IN on open, to the panel itself rather than to the close
-        button. Landing on the close button invites a keyboard learner to
-        dismiss the thing they just opened, and it means the title is not read
-        before the first action is offered.
-     2. WRAP on Tab and Shift+Tab, computed from the focusable elements
-        actually present, so it keeps working as children change.
-     3. RESTORE FOCUS on close, to whatever was focused before. Without this,
-        dismissing the hint sheet drops the learner at the top of the document
-        and they lose their place in a 20-question quiz.
+   PORTALLED + STABLE CALLBACKS + PINNED HEADER:
+     1. Portals to `document.body` so animated ancestors (`<main>`'s
+        `slide-up` transform) or sticky headers (`z-40`) never clip or trap it.
+     2. `onCloseRef` keeps the keyboard/focus effect independent of inline
+        parent `onClose` lambdas so re-renders never steal focus back to the
+        dialog or leak `body { overflow: hidden }`.
+     3. Pinned drag-handle header stays above the scrollable body so the title
+        and Close button never scroll out of view on short phones.
    =========================================================================== */
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+const SWIPE_CLOSE_PX = 64
 
 export function Sheet({
   open,
@@ -43,6 +40,11 @@ export function Sheet({
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null)
   const restoreTo = useRef<HTMLElement | null>(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
+  const dragStartY = useRef<number | null>(null)
+  const [dragY, setDragY] = useState(0)
 
   const focusables = useCallback((): HTMLElement[] => {
     const panel = panelRef.current
@@ -53,6 +55,8 @@ export function Sheet({
   }, [])
 
   useEffect(() => {
+    setDragY(0)
+    dragStartY.current = null
     if (!open) return
 
     // Remember where focus came from BEFORE anything moves it.
@@ -66,7 +70,7 @@ export function Sheet({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
-        onClose()
+        onCloseRef.current()
         return
       }
       if (e.key !== 'Tab') return
@@ -110,40 +114,83 @@ export function Sheet({
         window.setTimeout(() => target.focus({ preventScroll: true }), 0)
       }
     }
-  }, [open, onClose, focusables])
+  }, [open, focusables])
 
   if (!open) return null
 
-  return (
+  const overlay = (
     <div className="fixed inset-0 z-50 flex items-end justify-center">
       <button
         type="button"
         aria-label={labelClose}
-        onClick={onClose}
-        className="absolute inset-0 bg-indigo/45"
+        onClick={() => onCloseRef.current()}
+        className="absolute inset-0 z-0 bg-indigo/45 backdrop-blur-[2px]"
       />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative max-h-[85dvh] w-full max-w-2xl animate-slide-up overflow-y-auto rounded-t-[28px] bg-cream p-5 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-18px_38px_-14px_rgba(26,35,126,0.65)] ring-2 ring-indigo/10"
+        onClick={(e) => e.stopPropagation()}
+        style={
+          dragY > 0
+            ? { transform: `translateY(${dragY}px)`, transition: 'none' }
+            : undefined
+        }
+        className="relative z-10 flex max-h-[85dvh] w-full max-w-2xl animate-slide-up flex-col overflow-hidden rounded-t-[28px] bg-cream shadow-[0_-18px_38px_-14px_rgba(26,35,126,0.65)] ring-2 ring-indigo/10"
       >
-        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-turquoise via-yellow to-violet" />
-        <div className="mx-auto mb-3.5 mt-0.5 h-1.5 w-14 rounded-pill bg-navy/20" />
-        <div className="mb-4 flex items-center justify-between gap-3 border-b border-indigo/10 pb-3">
-          <h2 className="font-display text-[22px] font-bold leading-7 text-indigo">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={labelClose}
-            className="btn-chunky flex h-10 w-10 shrink-0 items-center justify-center bg-indigo-soft text-indigo hover:bg-turquoise hover:text-on-turquoise"
-          >
-            <CrossGlyph className="h-5 w-5" />
-          </button>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1.5 bg-gradient-to-r from-turquoise via-yellow to-violet"
+        />
+
+        {/* Pinned Drawer Header (with swipe-down handle) */}
+        <div
+          onPointerDown={(e) => {
+            if ((e.target as HTMLElement).closest('button')) return
+            dragStartY.current = e.clientY
+          }}
+          onPointerMove={(e) => {
+            if (dragStartY.current === null) return
+            const delta = Math.max(0, e.clientY - dragStartY.current)
+            setDragY(delta)
+          }}
+          onPointerUp={() => {
+            if (dragStartY.current === null) return
+            const shouldClose = dragY >= SWIPE_CLOSE_PX
+            dragStartY.current = null
+            setDragY(0)
+            if (shouldClose) onCloseRef.current()
+          }}
+          onPointerCancel={() => {
+            dragStartY.current = null
+            setDragY(0)
+          }}
+          className="shrink-0 touch-none border-b border-indigo/10 bg-cream px-5 pt-3 pb-3"
+        >
+          <div className="mx-auto mb-3 h-1.5 w-14 rounded-pill bg-navy/20" />
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="min-w-0 flex-1 font-display text-[22px] font-bold leading-7 text-indigo">
+              {title}
+            </h2>
+            <button
+              type="button"
+              onClick={() => onCloseRef.current()}
+              aria-label={labelClose}
+              className="btn-chunky flex h-11 w-11 shrink-0 items-center justify-center bg-indigo-soft text-indigo hover:bg-turquoise hover:text-on-turquoise"
+            >
+              <CrossGlyph className="h-5 w-5" />
+            </button>
+          </div>
         </div>
-        {children}
+
+        {/* Scrollable Drawer Body */}
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))]">
+          {children}
+        </div>
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(overlay, document.body) : overlay
 }
