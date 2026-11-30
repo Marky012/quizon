@@ -7,6 +7,10 @@ import {
   checkNeedsAttention,
   type Attempt,
 } from '@/logic/scoring'
+import {
+  freshSessionProgress,
+  type SessionLevelProgress,
+} from '@/logic/sessionProgression'
 import { useGameStore, type ActiveAttempt, type GameState, type SkillProgress, type TierState } from '@/store/gameStore'
 
 /* ===========================================================================
@@ -56,6 +60,22 @@ export interface DevGroup {
 /** Every route in the app, grouped. Ids come from the content module, never
  *  typed by hand, so a renamed skill or a new tier shows up here for free. */
 export const DEV_GROUPS: DevGroup[] = [
+  {
+    group: 'Community Hub & Sessions',
+    screens: [
+      { path: '/map', label: 'Community Map', note: 'Barangay Quezon map with Levels 1-4 playable and 5-8 coming soon.' },
+      { path: '/pups', label: 'Pup Collection', note: 'Collected pups, activation challenge, and active helpers.' },
+      { path: '/garage', label: 'Rescue Garage', note: '2D wall variants and decorative items bought with mission coins.' },
+      { path: '/record', label: 'Mission Records', note: 'Skill mastery table, Community Missions summary, and sync.' },
+      { path: '/level/1', label: 'Level 1: Maricangcang Lake', note: 'Discussion + Easy/Medium/Hard boxes.' },
+      { path: '/level/1/discussion', label: 'Level 1 Discussion', note: 'Guided lesson on Main Idea & Inverted Pyramid.' },
+      { path: '/level/1/easy', label: 'Level 1 Easy', note: 'Safety Information Board mission.' },
+      { path: '/level/2', label: 'Level 2: Simifru Banana Farm', note: 'News Report Structure & 5W1H.' },
+      { path: '/level/3', label: 'Level 3: Quezon Barangay Hall', note: "Author's Purpose mission." },
+      { path: '/level/4', label: 'Level 4: Quezon Tabogs Restaurant', note: 'Drawing Conclusions mission.' },
+      { path: '/level/nonsense', label: 'Level - bad id', note: 'Must show invalid level message.' },
+    ],
+  },
   {
     group: 'Onboarding spine',
     screens: [
@@ -112,8 +132,8 @@ export const DEV_GROUPS: DevGroup[] = [
       { path: '/skill/nonsense', label: 'Lesson - bad id', note: 'must say that lesson does not exist.' },
       { path: '/pretest/nonsense', label: 'Pre-test - bad id', note: 'must say that skill does not exist.' },
       { path: '/nowhere-at-all', label: 'Not found', note: 'the catch-all. Must not blank the screen.' },
-      { path: '/challenges', label: 'Legacy /challenges', note: 'redirects to /arena.' },
-      { path: '/bantayan', label: 'Legacy /bantayan', note: 'redirects to /hub. Used to be the roster.' },
+      { path: '/challenges', label: 'Legacy /challenges', note: 'redirects to /map.' },
+      { path: '/bantayan', label: 'Legacy /bantayan', note: 'redirects to /pups.' },
       { path: '/progress', label: 'Legacy /progress', note: 'redirects to /record.' },
     ],
   },
@@ -361,9 +381,22 @@ export const DEV_PRESETS: DevPreset[] = [
     }),
   },
   {
+    id: 'level1-ready',
+    label: 'Level 1 ready',
+    note: 'Past onboarding, ready to open Maricangcang Lake on the Community Map.',
+    lands: '/map',
+    build: () => ({
+      ...onboards,
+      coins: 50,
+      skills: allSkills(false, false),
+      sessionProgress: freshSessionProgress(),
+      pupActivated: {},
+    }),
+  },
+  {
     id: 'everything',
     label: 'Everything done',
-    note: 'All lessons, all pups, all three levels passed, a Hard attempt in progress.',
+    note: 'All lessons, all pups active, Levels 1-4 completed, Rescue Garage stocked, plus a Hard attempt.',
     lands: '/hub',
     build: async () => {
       const hardAttempt = await liveAttempt('hard', 3, 2)
@@ -372,13 +405,33 @@ export const DEV_PRESETS: DevPreset[] = [
         medium: [attempt(75)],
         hard: [attempt(90)],
       })
+      const sessionProgress: Record<number, SessionLevelProgress> = freshSessionProgress()
+      for (const id of [1, 2, 3, 4]) {
+        sessionProgress[id] = {
+          discussionDone: true,
+          easy: { completed: true, bestScore: 100, attempts: 1, independentCorrect: 4, totalAnswered: 4, hintsUsed: 0 },
+          medium: { completed: true, bestScore: 90, attempts: 1, independentCorrect: 4, totalAnswered: 4, hintsUsed: 1 },
+          hard: { completed: true, bestScore: 85, attempts: 1, independentCorrect: 3, totalAnswered: 3, hintsUsed: 0 },
+          rewardClaimed: true,
+        }
+      }
+      const pupActivated = Object.fromEntries(SKILL_IDS.map((id) => [id, true]))
       return {
         ...onboards,
+        coins: 350,
         skills: allSkills(true, true).map((k) => ({ ...k, pupUses: 3 })),
         tiers: withActiveTier(tiers, hardAttempt),
         activeAttempts: { hard: hardAttempt },
         skillMissedCount: someMisses(),
         totals: { correct: 74, incorrect: 26 },
+        sessionProgress,
+        pupActivated,
+        garage: {
+          unlockedWalls: ['cream', 'blue', 'brick'],
+          selectedWall: 'blue',
+          unlockedItems: ['plant', 'box', 'pennant', 'mat'],
+          placedItems: ['plant', 'box', 'pennant', 'mat'],
+        },
       }
     },
   },

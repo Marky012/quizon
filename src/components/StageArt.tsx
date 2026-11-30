@@ -21,9 +21,16 @@ import type { ReactNode } from 'react'
    picked - each is high-contrast against turquoise.
    =========================================================================== */
 
-export type StageArtId = 'training' | 'arena' | 'chronicle'
+export type StageArtId =
+  | 'training'
+  | 'arena'
+  | 'chronicle'
+  | 'map'
+  | 'pups'
+  | 'garage'
+  | 'records'
 
-const VECTORS: Record<StageArtId, ReactNode> = {
+const VECTORS: Record<'training' | 'arena' | 'chronicle', ReactNode> = {
   /* Woof School - an open book with a star rising off the page. */
   training: (
     <svg viewBox="0 0 96 96" aria-hidden="true" focusable="false" className="h-full w-full">
@@ -114,6 +121,16 @@ const VECTORS: Record<StageArtId, ReactNode> = {
   ),
 }
 
+const FALLBACK_STAGE: Record<StageArtId, 'training' | 'arena' | 'chronicle'> = {
+  training: 'training',
+  arena: 'arena',
+  chronicle: 'chronicle',
+  map: 'arena',
+  pups: 'training',
+  garage: 'training',
+  records: 'chronicle',
+}
+
 export function StageArt({
   stage,
   image,
@@ -139,5 +156,5 @@ export function StageArt({
     )
   }
 
-  return <span className={`inline-block ${className}`}>{VECTORS[stage]}</span>
+  return <span className={`inline-block ${className}`}>{VECTORS[FALLBACK_STAGE[stage]]}</span>
 }

@@ -5,9 +5,12 @@ import { ScreenFrame, ProgressBar, useBack } from './ScreenFrame'
 import { Skeleton, SkeletonLines, SkeletonOptions, LoadingNote } from './Skeleton'
 import { SKILLS, SKILL_BY_ID } from '@/content/manifest'
 import { SPECIES_NAME } from '@/content/schemas'
+import { getSessionSummary, SESSION_SUMMARIES } from '@/content/sessions'
+import { SessionStageIdSchema } from '@/content/sessions/types'
 import { TIER_ORDER, WORLD, type TierId } from '@/content/world'
 import { MAX_ATTEMPTS, PASSING_SCORE, TIERS } from '@/constants/gameConfig'
 import { attemptsLeft, isPassing } from '@/logic/scoring'
+import { completedLevelsCount } from '@/logic/sessionProgression'
 import { accentGlowVar } from '@/lib/accents'
 import { useAppBack } from '@/lib/appBack'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -242,27 +245,35 @@ export function IntroFallback() {
 export function HubFallback() {
   const cardVars = { '--card-w': 'min(64vw, 244px)', '--card-h': '380px' } as CSSProperties
 
-  const lessonsDone = useGameStore((s) => s.skills.filter((k) => k.lessonComplete).length)
-  const passedCount = useGameStore(
-    (s) => Object.values(s.tiers).filter((t) => t && t.bestScore >= PASSING_SCORE).length,
-  )
+  const sessionProgress = useGameStore((s) => s.sessionProgress)
+  const garage = useGameStore((s) => s.garage)
+  const pupsEarned = useGameStore((s) => s.skills.filter((k) => k.pupEarned).length)
   const totals = useGameStore((s) => s.totals)
   const answered = totals.correct + totals.incorrect
+  const playableTotal = SESSION_SUMMARIES.filter((s) => s.playable).length
+  const levelsDone = completedLevelsCount(sessionProgress, SESSION_SUMMARIES)
+  const garageUnlockedCount =
+    garage.unlockedItems.length + Math.max(0, garage.unlockedWalls.length - 1)
 
   const cards = [
     {
-      label: WORLD.stages.training.name,
-      description: WORLD.stages.training.description,
-      progress: { value: lessonsDone, total: SKILLS.length, label: 'lessons done' },
+      label: 'Community Map',
+      description: 'Explore Barangay Quezon locations and play each reading mission.',
+      progress: { value: levelsDone, total: playableTotal, label: 'levels done' },
     },
     {
-      label: WORLD.stages.arena.name,
-      description: WORLD.stages.arena.description,
-      progress: { value: passedCount, total: TIER_ORDER.length, label: 'levels passed' },
+      label: 'Pup Collection',
+      description: 'Collect pups and pass quick checks to activate their hint skills.',
+      progress: { value: pupsEarned, total: SKILLS.length, label: 'pups earned' },
     },
     {
-      label: WORLD.stages.chronicle.name,
-      description: WORLD.stages.chronicle.description,
+      label: 'Rescue Garage',
+      description: 'Spend mission coins to unlock walls and decorate your 2D station.',
+      progress: { value: garageUnlockedCount, total: 8, label: 'upgrades' },
+    },
+    {
+      label: 'Mission Records',
+      description: 'Check your reading scores, independent answers, and teacher sync.',
       progress:
         answered > 0
           ? { value: totals.correct, total: answered, label: 'answers correct' }
@@ -1079,6 +1090,173 @@ export function DevFallback() {
             ))}
           </div>
         </section>
+      </div>
+    </ScreenFrame>
+  )
+}
+
+/* --- Community Hub & Sessions --------------------------------------------- */
+
+export function MapFallback() {
+  const back = useBack()
+  const sessionProgress = useGameStore((s) => s.sessionProgress)
+  const playableCount = SESSION_SUMMARIES.filter((s) => s.playable).length
+  const doneCount = completedLevelsCount(sessionProgress, SESSION_SUMMARIES)
+
+  return (
+    <ScreenFrame
+      title="Community Map"
+      subtitle={`${doneCount} of ${playableCount} active levels completed`}
+      onBack={back}
+      wide
+      headerRight={<Skeleton w={72} h={32} />}
+    >
+      <SpokenNote />
+      <div className="flex flex-col gap-5" aria-hidden="true">
+        <Skeleton w="100%" h={420} radius="card" className="mx-auto max-w-[520px]" />
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {SESSION_SUMMARIES.map((summary) => (
+            <li key={summary.id} className="stage-card-locked flex items-center gap-3 rounded-[22px] p-3.5">
+              <Skeleton w={48} h={48} radius="card" />
+              <div className="min-w-0 flex-1">
+                <Skeleton w="70%" h={20} />
+                <Skeleton w="50%" h={16} className="mt-1" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </ScreenFrame>
+  )
+}
+
+export function LevelHubFallback() {
+  const { levelId = '' } = useParams()
+  const back = useAppBack('/map')
+  const numId = Number(levelId)
+  const summary = Number.isInteger(numId) ? getSessionSummary(numId) : null
+
+  if (!summary) {
+    return (
+      <ScreenFrame title="Level" onBack={back}>
+        <SpokenNote />
+        <InvalidNote />
+      </ScreenFrame>
+    )
+  }
+
+  return (
+    <ScreenFrame
+      title={summary.locationName}
+      subtitle={`Level ${summary.id} · ${summary.shortTopic}`}
+      onBack={back}
+      headerRight={<Skeleton w={72} h={32} />}
+    >
+      <SpokenNote />
+      <div className="flex flex-col gap-4" aria-hidden="true">
+        <Skeleton w="100%" h={240} radius="card" />
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="stage-card flex items-center gap-3.5 rounded-[24px] p-4">
+            <Skeleton w={48} h={48} radius="card" tone="dark" />
+            <div className="min-w-0 flex-1">
+              <Skeleton w="62%" h={22} tone="dark" />
+              <Skeleton w="84%" h={16} tone="dark" className="mt-1" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </ScreenFrame>
+  )
+}
+
+export function SessionActivityFallback() {
+  const { levelId = '', stage = '' } = useParams()
+  const numId = Number(levelId)
+  const summary = Number.isInteger(numId) ? getSessionSummary(numId) : null
+  const parsedStage = SessionStageIdSchema.safeParse(stage)
+  const back = useAppBack(summary ? `/level/${summary.id}` : '/map')
+
+  if (!summary || !parsedStage.success) {
+    return (
+      <ScreenFrame title="Mission" onBack={back}>
+        <SpokenNote />
+        <InvalidNote />
+      </ScreenFrame>
+    )
+  }
+
+  return (
+    <ScreenFrame
+      title={summary.locationName}
+      subtitle="Loading mission..."
+      onBack={back}
+      footer={
+        <div className="mx-auto w-full max-w-2xl px-4 pb-2">
+          <ProgressBar value={0} max={5} label="Mission progress" />
+        </div>
+      }
+    >
+      <SpokenNote />
+      <div className="flex flex-col gap-4" aria-hidden="true">
+        <Skeleton w="55%" h={24} radius="title" />
+        <Skeleton w="100%" h={140} radius="card" />
+        <QuestionMirror />
+      </div>
+    </ScreenFrame>
+  )
+}
+
+export function PupsFallback() {
+  const back = useBack()
+  const skillsProgress = useGameStore((s) => s.skills)
+  const pupActivated = useGameStore((s) => s.pupActivated)
+  const earnedCount = skillsProgress.filter((k) => k.pupEarned).length
+  const activeCount = skillsProgress.filter(
+    (k) => k.pupEarned && Boolean(pupActivated[k.id]),
+  ).length
+
+  return (
+    <ScreenFrame
+      title="Pup Collection"
+      subtitle={`${earnedCount} of ${SKILLS.length} collected · ${activeCount} active helpers`}
+      onBack={back}
+      wide
+    >
+      <SpokenNote />
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-hidden="true">
+        {SKILLS.map((skill) => (
+          <li key={skill.id} className="card-cream flex items-center gap-3 rounded-[24px] p-4">
+            <Skeleton w={72} h={72} radius="avatar" />
+            <div className="min-w-0 flex-1">
+              <Skeleton w="52%" h={22} />
+              <Skeleton w="78%" h={16} className="mt-1" />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </ScreenFrame>
+  )
+}
+
+export function GarageFallback() {
+  const back = useBack()
+
+  return (
+    <ScreenFrame
+      title="Rescue Garage"
+      subtitle="Customize your 2D station with mission coins"
+      onBack={back}
+      wide
+      headerRight={<Skeleton w={72} h={32} />}
+    >
+      <SpokenNote />
+      <div className="flex flex-col gap-4" aria-hidden="true">
+        <Skeleton w="100%" h={260} radius="card" className="mx-auto max-w-[560px]" />
+        <div className="mx-auto grid w-full max-w-[560px] grid-cols-3 gap-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} w="100%" h={140} radius="card" />
+          ))}
+        </div>
       </div>
     </ScreenFrame>
   )

@@ -129,23 +129,10 @@ export function progressSignature(input: {
     }
   >
   totals: { correct: number; incorrect: number }
+  sessionDoneCount?: number
 }): string {
   return JSON.stringify({
-    // THE LEARNER CODE IS PART OF THE SIGNATURE, and it has to be.
-    //
-    // A teacher hands the same tablet to the next child, and the app gives
-    // that child a new learner code. If the signature did not include it,
-    // a new child who had done nothing yet would have the SAME signature as
-    // the previous child who had also done nothing, so the app would decide
-    // there was nothing to send, and the new child would never appear on the
-    // teacher's dashboard at all.
     learner: input.learnerCode,
-    // THE OFFICIAL NAME IS PART OF THE SIGNATURE TOO, for the same reason the
-    // learner code is: the record on the dashboard has to be able to change
-    // when the name changes. Without it, a device that synced before the
-    // learner had typed their name would decide there was "nothing new to
-    // send" and the teacher would never see the name at all - the one field
-    // the dashboard exists to show.
     name: input.fullName,
     skills: input.skills.map((k) => [k.id, k.lessonComplete, k.pupEarned, k.pupUses, k.bestPreTestScore]),
     tiers: Object.entries(input.tiers).map(([id, t]) => [
@@ -158,5 +145,6 @@ export function progressSignature(input: {
     ]),
     // Every ten answers. The learner is seen in the middle of a run too.
     answers: Math.floor((input.totals.correct + input.totals.incorrect) / 10),
+    ...(input.sessionDoneCount ? { sessions: input.sessionDoneCount } : {}),
   })
 }

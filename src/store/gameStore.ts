@@ -10,9 +10,19 @@ import {
   TIER_ORDER,
   TIERS,
 } from '@/constants/gameConfig'
-import { SKILLS, SKILL_IDS, PUP_BY_SKILL } from '@/content/manifest'
+import { SKILLS, SKILL_IDS, SKILL_BY_ID, PUP_BY_SKILL } from '@/content/manifest'
 import { STORY_POOL_IDS } from '@/content/world'
 import { type TierId } from '@/content/world'
+import { getSessionSummary } from '@/content/sessions'
+import type { SessionStageId } from '@/content/sessions/types'
+import {
+  calculateStageCoins,
+  freshLevelProgress,
+  freshSessionProgress,
+  isLevelComplete,
+  LEVEL_COMPLETE_BONUS_COINS,
+  type SessionLevelProgress,
+} from '@/logic/sessionProgression'
 import {
   appendHistory,
   assignStory,
@@ -237,6 +247,20 @@ export interface GameState {
   skillMissedCount: Record<string, number>
   history: HistoryEntry[]
 
+  /** Community Quest coins earned across sessions and spent in Rescue Garage. */
+  coins: number
+  /** Per-level (1..8) progress for Discussion, Easy, Medium, Hard, and reward. */
+  sessionProgress: Record<number, SessionLevelProgress>
+  /** Skill ids whose collected pup has passed its Activation Challenge. */
+  pupActivated: Record<string, boolean>
+  /** Rescue Garage customization state. */
+  garage: {
+    unlockedWalls: string[]
+    selectedWall: string
+    unlockedItems: string[]
+    placedItems: string[]
+  }
+
   /** The skill whose pup was earned on the last PERFECT pre-test, so the Hub
    *  can celebrate on arrival. TRANSIENT on purpose: it is never persisted,
    *  and the Hub clears it the moment it has been seen - a reload should not
@@ -363,6 +387,38 @@ export interface GameActions {
   setSyncStatus: (status: SyncStatus, error?: string | null) => void
   /** Called by the sync manager the moment the server accepts the record. */
   markSynced: (at: number) => void
+
+  /* --- Community Hub & Sessions ----------------------------------------- */
+  completeSessionStage: (
+    levelId: number,
+    stage: SessionStageId,
+    stats: {
+      correct: number
+      total: number
+      independentCorrect: number
+      hintsUsed: number
+      missedCount?: number
+    },
+  ) => {
+    coinsEarned: number
+    levelCompletedNow: boolean
+    earnedPupSkillId: string | null
+  }
+  activatePup: (skillId: string) => void
+  recordSessionHintUse: (skillId: string) => void
+  buyGarageWall: (wallId: string, cost: number) => boolean
+  selectGarageWall: (wallId: string) => void
+  buyGarageItem: (itemId: string, cost: number) => boolean
+  toggleGarageItem: (itemId: string) => void
+}
+
+function freshGarage() {
+  return {
+    unlockedWalls: ['cream'],
+    selectedWall: 'cream',
+    unlockedItems: [] as string[],
+    placedItems: [] as string[],
+  }
 }
 
 const initial: GameState = {
@@ -380,6 +436,10 @@ const initial: GameState = {
   totals: { correct: 0, incorrect: 0 },
   skillMissedCount: {},
   history: [],
+  coins: 0,
+  sessionProgress: freshSessionProgress(),
+  pupActivated: {},
+  garage: freshGarage(),
   lastEarnedSkillId: null,
   soundEnabled: true,
   hapticsEnabled: true,
@@ -433,6 +493,10 @@ export const useGameStore = create<GameState & GameActions>()(
               pupEarned: k.pupEarned || isPerfect,
             }
           }),
+          pupActivated:
+            correct >= PRETEST_PASSING_SCORE
+              ? { ...s.pupActivated, [skillId]: true }
+              : s.pupActivated,
           // The Hub celebrates a newly-earned pup on its next visit. Only a
           // freshly-earned one: retries that earn nothing must not re-fire it.
           lastEarnedSkillId: earned ? skillId : s.lastEarnedSkillId,
@@ -677,6 +741,10 @@ export const useGameStore = create<GameState & GameActions>()(
           totals: { correct: 0, incorrect: 0 },
           skillMissedCount: {},
           history: [],
+          coins: 0,
+          sessionProgress: freshSessionProgress(),
+          pupActivated: {},
+          garage: freshGarage(),
           lastEarnedSkillId: null,
           classCode: get().classCode,
           lastSyncedAt: null,
@@ -721,31 +789,174 @@ export const useGameStore = create<GameState & GameActions>()(
        * together or not at all.
        */
       markSynced: (at) => set({ syncStatus: 'synced', syncError: null, lastSyncedAt: at }),
+
+      completeSessionStage: (levelId, stage, stats) => {
+        const s = get()
+        const prevLevel = s.sessionProgress[levelId] ?? freshLevelProgress()
+        const summary = getSessionSummary(levelId)
+        const skillId = summary?.skillId ?? null
+        const skillName = skillId ? SKILL_BY_ID[skillId]?.name : undefined
+        const scorePct = stats.total > 0 ? percentage(stats.correct, stats.total) : 100
+        const wasDone =
+          stage === 'discussion' ? prevLevel.discussionDone : prevLevel[stage].completed
+        const stageCoins = calculateStageCoins(stage, scorePct, !wasDone)
+
+        const nextLevel: SessionLevelProgress = {
+          ...prevLevel,
+          ...(stage === 'discussion'
+            ? { discussionDone: true }
+            : {
+                [stage]: {
+                  completed: true,
+                  bestScore: Math.max(prevLevel[stage].bestScore, scorePct),
+                  attempts: prevLevel[stage].attempts + 1,
+                  independentCorrect:
+                    prevLevel[stage].independentCorrect + stats.independentCorrect,
+                  totalAnswered: prevLevel[stage].totalAnswered + stats.total,
+                  hintsUsed: prevLevel[stage].hintsUsed + stats.hintsUsed,
+                },
+              }),
+        }
+
+        const nowComplete = isLevelComplete(nextLevel)
+        const levelCompletedNow = nowComplete && !prevLevel.rewardClaimed
+        let earnedPupSkillId: string | null = null
+        let totalCoinsEarned = stageCoins
+
+        if (levelCompletedNow) {
+          nextLevel.rewardClaimed = true
+          totalCoinsEarned += LEVEL_COMPLETE_BONUS_COINS
+          if (skillId) earnedPupSkillId = skillId
+        }
+
+        const missed = stats.missedCount ?? Math.max(0, stats.total - stats.correct)
+
+        set((state) => ({
+          coins: state.coins + totalCoinsEarned,
+          sessionProgress: {
+            ...state.sessionProgress,
+            [levelId]: nextLevel,
+          },
+          totals: {
+            correct: state.totals.correct + stats.correct,
+            incorrect: state.totals.incorrect + Math.max(0, stats.total - stats.correct),
+          },
+          ...(skillName && missed > 0
+            ? {
+                skillMissedCount: {
+                  ...state.skillMissedCount,
+                  [skillName]: (state.skillMissedCount[skillName] ?? 0) + missed,
+                },
+              }
+            : {}),
+          skills: state.skills.map((k) => {
+            if (!skillId || k.id !== skillId) return k
+            return {
+              ...k,
+              lessonComplete: k.lessonComplete || stage === 'discussion',
+              pupEarned: k.pupEarned || levelCompletedNow,
+            }
+          }),
+          lastEarnedSkillId: earnedPupSkillId ?? state.lastEarnedSkillId,
+        }))
+
+        return {
+          coinsEarned: totalCoinsEarned,
+          levelCompletedNow,
+          earnedPupSkillId,
+        }
+      },
+
+      activatePup: (skillId) =>
+        set((state) => ({
+          pupActivated: { ...state.pupActivated, [skillId]: true },
+          skills: state.skills.map((k) =>
+            k.id === skillId
+              ? {
+                  ...k,
+                  pupEarned: true,
+                  bestPreTestScore: Math.max(k.bestPreTestScore, 100),
+                }
+              : k,
+          ),
+        })),
+
+      recordSessionHintUse: (skillId) =>
+        set((state) => ({
+          skills: state.skills.map((k) =>
+            k.id === skillId ? { ...k, pupUses: k.pupUses + 1 } : k,
+          ),
+        })),
+
+      buyGarageWall: (wallId, cost) => {
+        const s = get()
+        if (s.garage.unlockedWalls.includes(wallId)) {
+          set({ garage: { ...s.garage, selectedWall: wallId } })
+          return true
+        }
+        if (s.coins < cost) return false
+        set({
+          coins: s.coins - cost,
+          garage: {
+            ...s.garage,
+            unlockedWalls: [...s.garage.unlockedWalls, wallId],
+            selectedWall: wallId,
+          },
+        })
+        return true
+      },
+
+      selectGarageWall: (wallId) =>
+        set((s) => {
+          if (!s.garage.unlockedWalls.includes(wallId)) return s
+          return { garage: { ...s.garage, selectedWall: wallId } }
+        }),
+
+      buyGarageItem: (itemId, cost) => {
+        const s = get()
+        if (s.garage.unlockedItems.includes(itemId)) return true
+        if (s.coins < cost) return false
+        set({
+          coins: s.coins - cost,
+          garage: {
+            ...s.garage,
+            unlockedItems: [...s.garage.unlockedItems, itemId],
+            placedItems: s.garage.placedItems.includes(itemId)
+              ? s.garage.placedItems
+              : [...s.garage.placedItems, itemId],
+          },
+        })
+        return true
+      },
+
+      toggleGarageItem: (itemId) =>
+        set((s) => {
+          if (!s.garage.unlockedItems.includes(itemId)) return s
+          const placed = s.garage.placedItems.includes(itemId)
+            ? s.garage.placedItems.filter((id) => id !== itemId)
+            : [...s.garage.placedItems, itemId]
+          return { garage: { ...s.garage, placedItems: placed } }
+        }),
     }),
     {
       name: STORAGE_KEY,
-      /* Version 2, 2026-10-22: the one name became two, and the old one was
-         renamed so that nobody could ship the wrong one to the server by
-         accident. `playerName` was the nickname and is now `playerNickname`;
-         `playerFullName` is new and did not exist before. */
-      version: 2,
+      /* Version 3, 2026-11-30: added Community Hub sessionProgress, coins,
+         pupActivated, and 2D Rescue Garage state alongside v2 fullName. */
+      version: 3,
       migrate: (persisted) => {
         const old = persisted as Partial<GameState> & { playerName?: string }
         const { playerName, ...rest } = old
-        /* The cast is honest rather than lazy: a migration reads a PARTIAL
-           state - whatever the previous version happened to have written -
-           and produces a full one. TypeScript cannot know that the spread
-           plus the three fields below covers every persisted key. */
+        const baseSession = freshSessionProgress()
+        const mergedSession = { ...baseSession, ...(rest.sessionProgress ?? {}) }
         return {
           ...rest,
           playerNickname: rest.playerNickname ?? playerName ?? '',
           playerFullName: rest.playerFullName ?? '',
-          /* AN INSTALL FROM BEFORE THE FULL NAME EXISTED has a profile but no
-             official name, and the teacher dashboard now needs one. Those
-             devices are sent back through the Profile screen to supply it -
-             Boot's routing sends a learner with no profile to /profile, so
-             setting this false is the whole migration. */
           profileCreated: Boolean(rest.profileCreated && rest.playerFullName),
+          coins: typeof rest.coins === 'number' ? rest.coins : 0,
+          sessionProgress: mergedSession,
+          pupActivated: rest.pupActivated ?? {},
+          garage: rest.garage ?? freshGarage(),
         } as GameState
       },
       partialize: (s) => ({
@@ -763,6 +974,10 @@ export const useGameStore = create<GameState & GameActions>()(
         totals: s.totals,
         skillMissedCount: s.skillMissedCount,
         history: s.history,
+        coins: s.coins,
+        sessionProgress: s.sessionProgress,
+        pupActivated: s.pupActivated,
+        garage: s.garage,
         soundEnabled: s.soundEnabled,
         hapticsEnabled: s.hapticsEnabled,
         // The class link and the last successful sync survive a restart, so
@@ -896,6 +1111,14 @@ export function selectStalledAttempt(s: GameState): ActiveAttempt | null {
   const a = selectContinueAttempt(s)
   if (!a) return null
   return (s.tiers[a.tierId]?.attempts.length ?? 0) >= 3 ? a : null
+}
+
+export function selectActivatedPups(s: GameState) {
+  return SKILLS.filter(
+    (skill) =>
+      Boolean(s.pupActivated[skill.id]) &&
+      s.skills.some((k) => k.id === skill.id && k.pupEarned),
+  )
 }
 
 export { ANSWER_FEEDBACK_DELAY, HINTS_PER_LEVEL, isPassing }
