@@ -383,6 +383,69 @@
   }
 }
 
+@keyframes map-pin-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes map-pin-float-active {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-9px) scale(1.04);
+  }
+}
+
+@keyframes map-pin-shadow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: scale(0.76);
+    opacity: 0.18;
+  }
+}
+
+@keyframes map-pin-halo {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.map-pin-float {
+  animation: map-pin-float 3s ease-in-out infinite;
+}
+
+.map-pin-float-active {
+  animation: map-pin-float-active 2.2s ease-in-out infinite;
+}
+
+.map-pin-shadow {
+  animation: map-pin-shadow 3s ease-in-out infinite;
+}
+
+.map-pin-shadow-active {
+  animation: map-pin-shadow 2.2s ease-in-out infinite;
+}
+
+.map-pin-halo {
+  animation: map-pin-halo 1.9s ease-out infinite;
+}
+
 @keyframes skeleton-pulse {
 
   0%,
@@ -887,6 +950,14 @@
   @media (prefers-reduced-motion: reduce) {
     .group:hover .school-pup {
       transform: none;
+    }
+
+    .map-pin-float,
+    .map-pin-float-active,
+    .map-pin-shadow,
+    .map-pin-shadow-active,
+    .map-pin-halo {
+      animation: none !important;
     }
   }
 
