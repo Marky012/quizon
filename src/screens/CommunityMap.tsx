@@ -12,6 +12,7 @@ import type { SessionSummary } from '@/content/sessions/types'
 import { prefetchForPath } from '@/lazyRoutes'
 import { buzz, play } from '@/lib/audio'
 import { searchItems, type SearchableItem } from '@/lib/fuzzySearch'
+import { useReducedMotion } from '@/lib/useReducedMotion'
 import {
   completedLevelsCount,
   isLevelComplete,
@@ -35,11 +36,22 @@ export function CommunityMap() {
   const back = useBack()
   const sessionProgress = useGameStore((s) => s.sessionProgress)
   const coins = useGameStore((s) => s.coins)
+  const reduced = useReducedMotion()
   const [lockedInfo, setLockedInfo] = useState<SessionSummary | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
 
   const playableCount = SESSION_SUMMARIES.filter((s) => s.playable).length
   const doneCount = completedLevelsCount(sessionProgress, SESSION_SUMMARIES)
+
+  const frontierLevelId = useMemo(() => {
+    const nextOpen = SESSION_SUMMARIES.find(
+      (s) =>
+        s.playable &&
+        isLevelUnlocked(s.id, sessionProgress, SESSION_SUMMARIES) &&
+        !isLevelComplete(sessionProgress[s.id]),
+    )
+    return nextOpen?.id ?? null
+  }, [sessionProgress])
 
   const searchableLevels = useMemo<SearchableLevel[]>(
     () =>
@@ -107,10 +119,12 @@ export function CommunityMap() {
             decoding="async"
           />
 
-          {SESSION_SUMMARIES.map((summary) => {
+          {SESSION_SUMMARIES.map((summary, idx) => {
             const lp = sessionProgress[summary.id]
             const unlocked = isLevelUnlocked(summary.id, sessionProgress, SESSION_SUMMARIES)
             const done = isLevelComplete(lp)
+            const isFrontier = frontierLevelId === summary.id
+            const stagger = reduced ? undefined : { animationDelay: `${idx * 220}ms` }
 
             return (
               <button
@@ -127,21 +141,98 @@ export function CommunityMap() {
                   left: `${summary.mapPos.x}%`,
                   top: `${summary.mapPos.y}%`,
                 }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full border-3 font-display text-[17px] font-extrabold shadow-[0_4px_0_0_rgb(26_43_76/0.35)] transition-transform hover:scale-110 active:scale-95 sm:h-12 sm:w-12 ${
-                  done
-                    ? 'border-indigo bg-lime text-indigo'
-                    : unlocked
-                      ? 'animate-pulse-badge border-indigo bg-yellow text-indigo ring-4 ring-turquoise/75'
-                      : 'border-navy/40 bg-cream/90 text-navy/70'
-                }`}
+                className="group absolute -translate-x-1/2 -translate-y-[84%] flex flex-col items-center focus:outline-none"
               >
-                {done ? (
-                  <CheckGlyph className="h-5 w-5" />
-                ) : unlocked ? (
-                  summary.id
-                ) : (
-                  <LockGlyph className="h-4 w-4" />
-                )}
+                {/* Floating pin badge hovering above the map pad */}
+                <span
+                  style={stagger}
+                  className={`relative flex flex-col items-center transition-transform duration-150 group-hover:-translate-y-1.5 group-hover:scale-110 group-focus-visible:-translate-y-1.5 group-focus-visible:scale-110 group-active:translate-y-0.5 group-active:scale-95 ${
+                    !reduced
+                      ? unlocked && !done
+                        ? 'map-pin-float-active'
+                        : 'map-pin-float'
+                      : ''
+                  }`}
+                >
+                  {isFrontier && (
+                    <span className="mb-0.5 rounded-pill border-2 border-indigo bg-yellow px-1.5 py-[1px] font-display text-[9px] font-extrabold leading-none tracking-wide text-indigo shadow-xs">
+                      GO
+                    </span>
+                  )}
+
+                  <span
+                    className={`relative flex h-11 w-11 items-center justify-center rounded-full border-[3px] font-display text-[17px] font-extrabold sm:h-12 sm:w-12 ${
+                      done
+                        ? 'border-indigo bg-lime text-indigo shadow-[0_4px_0_0_rgb(26_43_76/0.35)]'
+                        : unlocked
+                          ? 'border-indigo bg-yellow text-indigo ring-[3px] ring-turquoise/90 shadow-[0_4px_0_0_rgb(26_43_76/0.35)]'
+                          : summary.playable
+                            ? 'border-indigo/65 bg-cream text-indigo shadow-[0_3px_0_0_rgb(26_43_76/0.25)]'
+                            : 'border-navy/40 bg-cream/95 text-navy/75 shadow-[0_3px_0_0_rgb(26_43_76/0.2)]'
+                    }`}
+                  >
+                    {/* Top gloss sheen */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1 left-2 right-2 h-2 rounded-full bg-white/45"
+                    />
+
+                    {done ? (
+                      <CheckGlyph className="relative h-5 w-5" />
+                    ) : unlocked ? (
+                      <span className="relative">{summary.id}</span>
+                    ) : (
+                      <LockGlyph className="relative h-4 w-4" />
+                    )}
+
+                    {/* Number corner chip on completed/locked pins so level order stays readable */}
+                    {(done || !unlocked) && (
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -top-1 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full border-2 px-1 font-display text-[10px] font-extrabold leading-none ${
+                          done
+                            ? 'border-indigo bg-yellow text-indigo'
+                            : summary.playable
+                              ? 'border-indigo/65 bg-yellow-soft text-indigo'
+                              : 'border-navy/40 bg-cream text-navy/75'
+                        }`}
+                      >
+                        {summary.id}
+                      </span>
+                    )}
+                  </span>
+
+                  {/* Pin pointer triangle pointing down to the map pad */}
+                  <span
+                    aria-hidden="true"
+                    className={`-mt-1.5 h-2.5 w-2.5 rotate-45 border-r-[2.5px] border-b-[2.5px] ${
+                      done
+                        ? 'border-indigo bg-lime'
+                        : unlocked
+                          ? 'border-indigo bg-yellow'
+                          : summary.playable
+                            ? 'border-indigo/65 bg-cream'
+                            : 'border-navy/40 bg-cream/95'
+                    }`}
+                  />
+                </span>
+
+                {/* Ground anchor on the tan pad: beacon halo + synced shadow */}
+                <span aria-hidden="true" className="relative mt-1 flex items-center justify-center">
+                  {isFrontier && !reduced && (
+                    <span className="map-pin-halo absolute h-6 w-12 rounded-full border-2 border-turquoise bg-turquoise/30" />
+                  )}
+                  <span
+                    style={stagger}
+                    className={`block h-2.5 w-8 rounded-full bg-indigo/35 blur-[1.5px] ${
+                      !reduced
+                        ? unlocked && !done
+                          ? 'map-pin-shadow-active'
+                          : 'map-pin-shadow'
+                        : ''
+                    }`}
+                  />
+                </span>
               </button>
             )
           })}
