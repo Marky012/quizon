@@ -1,20 +1,27 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CoinPill } from '@/components/CoinPill'
 import { CheckGlyph, LockGlyph, StarGlyph } from '@/components/LessonParts'
 import { PupAvatar } from '@/components/PupAvatar'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
 import { Sheet } from '@/components/Sheet'
+import { StateFeedback } from '@/components/StateFeedback'
 import { PUP_BY_ID } from '@/content/manifest'
 import { SESSION_SUMMARIES } from '@/content/sessions'
 import type { SessionSummary } from '@/content/sessions/types'
 import { prefetchForPath } from '@/lazyRoutes'
 import { buzz, play } from '@/lib/audio'
+import { searchItems, type SearchableItem } from '@/lib/fuzzySearch'
 import {
   completedLevelsCount,
   isLevelComplete,
   isLevelUnlocked,
 } from '@/logic/sessionProgression'
 import { useGameStore } from '@/store/gameStore'
+
+interface SearchableLevel extends SearchableItem {
+  summary: SessionSummary
+}
 
 /* ===========================================================================
    COMMUNITY MAP - interactive Barangay Quezon map + accessible level list.
@@ -29,9 +36,43 @@ export function CommunityMap() {
   const sessionProgress = useGameStore((s) => s.sessionProgress)
   const coins = useGameStore((s) => s.coins)
   const [lockedInfo, setLockedInfo] = useState<SessionSummary | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const playableCount = SESSION_SUMMARIES.filter((s) => s.playable).length
   const doneCount = completedLevelsCount(sessionProgress, SESSION_SUMMARIES)
+
+  const searchableLevels = useMemo<SearchableLevel[]>(
+    () =>
+      SESSION_SUMMARIES.map((summary) => {
+        const pupName = PUP_BY_ID[summary.rewardPupId]?.name ?? ''
+        return {
+          id: summary.id,
+          title: summary.locationName,
+          topic: summary.shortTopic,
+          keywords: [
+            `level ${summary.id}`,
+            summary.competencyTitle,
+            pupName,
+            summary.playable ? 'open playable' : 'coming soon',
+          ],
+          summary,
+        }
+      }),
+    [],
+  )
+
+  const searchResult = useMemo(
+    () => searchItems(searchQuery, searchableLevels),
+    [searchQuery, searchableLevels],
+  )
+  const visibleSummaries = searchResult.matches.map((m) => m.summary)
+
+  const highestUnlockedPlayable = useMemo(() => {
+    const unlocked = SESSION_SUMMARIES.filter(
+      (s) => s.playable && isLevelUnlocked(s.id, sessionProgress, SESSION_SUMMARIES),
+    )
+    return unlocked[unlocked.length - 1] ?? SESSION_SUMMARIES[0]!
+  }, [sessionProgress])
 
   function openLevel(summary: SessionSummary) {
     const unlocked = isLevelUnlocked(summary.id, sessionProgress, SESSION_SUMMARIES)
@@ -51,14 +92,7 @@ export function CommunityMap() {
       subtitle={`${doneCount} of ${playableCount} active levels completed`}
       onBack={back}
       wide
-      headerRight={
-        <span
-          aria-label={`${coins} coins`}
-          className="rounded-pill bg-yellow px-3 py-1.5 font-display text-[15px] font-bold text-indigo shadow-[0_2px_0_0_rgb(26_43_76/0.15)]"
-        >
-          ● {coins}
-        </span>
-      }
+      headerRight={<CoinPill coins={coins} />}
     >
       <div className="flex flex-col gap-5">
         {/* Interactive Illustrated Map */}
@@ -113,13 +147,95 @@ export function CommunityMap() {
           })}
         </section>
 
-        {/* Accessible 8-Level Mission Cards */}
+        {/* Accessible 8-Level Mission Cards + Fuzzy Search */}
         <section aria-label="All Community Levels">
-          <h2 className="mb-3 font-display text-[20px] text-indigo">
-            Barangay Quezon Missions
-          </h2>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {SESSION_SUMMARIES.map((summary) => {
+          <div className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="font-display text-[20px] text-indigo">
+              Barangay Quezon Missions
+            </h2>
+            <div className="relative w-full sm:max-w-[290px]">
+              <label htmlFor="map-mission-search" className="sr-only">
+                Search community missions
+              </label>
+              <input
+                id="map-mission-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search location, topic, or pup…"
+                className="w-full rounded-pill border-2 border-indigo/15 bg-cream py-2 pr-9 pl-4 text-[14px] font-semibold text-indigo placeholder:text-navy/50 focus:border-turquoise focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-indigo-soft text-[13px] font-extrabold text-indigo hover:bg-turquoise-soft"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+
+          {visibleSummaries.length === 0 ? (
+            <div className="card-cream flex flex-col gap-3 border-2 border-indigo/15 p-4 text-indigo">
+              <div>
+                <p className="font-display text-[18px] font-bold">
+                  No missions matched &ldquo;{searchQuery.trim()}&rdquo;
+                </p>
+                <p className="mt-0.5 text-[14px] text-navy/80">
+                  Check the spelling or pick a quick topic below.
+                </p>
+              </div>
+
+              {searchResult.didYouMean && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    play('tap')
+                    setSearchQuery(searchResult.didYouMean!)
+                  }}
+                  className="btn-chunky w-full bg-yellow py-3 text-[15px] text-indigo"
+                >
+                  Did you mean &ldquo;{searchResult.didYouMean}&rdquo;?
+                </button>
+              )}
+
+              <div>
+                <p className="mb-1.5 text-[12px] font-extrabold uppercase tracking-wider text-navy/70">
+                  Try searching for
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {searchResult.suggestedQueries.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        play('tap')
+                        setSearchQuery(chip)
+                      }}
+                      className="rounded-pill border-2 border-indigo/15 bg-turquoise-soft px-3 py-1.5 text-[13px] font-bold text-indigo hover:border-turquoise"
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      play('tap')
+                      setSearchQuery('')
+                    }}
+                    className="rounded-pill bg-indigo-soft px-3 py-1.5 text-[13px] font-bold text-indigo"
+                  >
+                    Show all 8 missions
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {visibleSummaries.map((summary) => {
               const lp = sessionProgress[summary.id]
               const unlocked = isLevelUnlocked(summary.id, sessionProgress, SESSION_SUMMARIES)
               const done = isLevelComplete(lp)
@@ -214,7 +330,8 @@ export function CommunityMap() {
                 </li>
               )
             })}
-          </ul>
+            </ul>
+          )}
         </section>
       </div>
 
@@ -224,20 +341,48 @@ export function CommunityMap() {
         title={lockedInfo ? `Level ${lockedInfo.id}: ${lockedInfo.locationName}` : 'Locked'}
       >
         {lockedInfo && (
-          <div className="flex flex-col gap-4">
-            <p className="text-[15px] leading-6 text-navy">
-              {!lockedInfo.playable
-                ? 'This community stop belongs to Sessions 5–8 and is coming soon once your teachers add the new mission!'
-                : `Complete all four parts of Level ${lockedInfo.id - 1} (Discussion, Easy, Medium, and Hard) to unlock ${lockedInfo.locationName}.`}
-            </p>
-            <button
-              type="button"
-              onClick={() => setLockedInfo(null)}
-              className="btn-chunky w-full bg-turquoise py-3 text-on-turquoise"
-            >
-              Got it
-            </button>
-          </div>
+          <StateFeedback
+            variant="locked"
+            compact
+            title={
+              !lockedInfo.playable
+                ? 'This mission is coming soon!'
+                : `Finish Level ${lockedInfo.id - 1} first`
+            }
+            reason={
+              !lockedInfo.playable
+                ? 'Sessions 6–8 will unlock here once your teachers finish adding the next community stories.'
+                : `To unlock ${lockedInfo.locationName}, finish Discussion, Easy, Medium, and Hard in Level ${lockedInfo.id - 1} first.`
+            }
+            nextStep={
+              !lockedInfo.playable
+                ? `You can keep exploring ${highestUnlockedPlayable.locationName} right now.`
+                : `Jump straight to Level ${lockedInfo.id - 1} to keep unlocking the map!`
+            }
+            action={
+              lockedInfo.playable
+                ? {
+                    label: `Go to Level ${lockedInfo.id - 1}`,
+                    onClick: () => {
+                      const prevId = Math.max(1, lockedInfo.id - 1)
+                      setLockedInfo(null)
+                      navigate(`/level/${prevId}`)
+                    },
+                  }
+                : {
+                    label: `Go to Level ${highestUnlockedPlayable.id}`,
+                    onClick: () => {
+                      setLockedInfo(null)
+                      navigate(`/level/${highestUnlockedPlayable.id}`)
+                    },
+                  }
+            }
+            secondaryAction={{
+              label: 'Stay on Map',
+              tone: 'soft',
+              onClick: () => setLockedInfo(null),
+            }}
+          />
         )}
       </Sheet>
     </ScreenFrame>

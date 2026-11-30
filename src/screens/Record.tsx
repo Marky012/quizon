@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CoinPill } from '@/components/CoinPill'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
 import { PupAvatar } from '@/components/PupAvatar'
 import { Sheet } from '@/components/Sheet'
 import { SkillSymbol } from '@/components/SkillSymbol'
+import { StateFeedback } from '@/components/StateFeedback'
 import { SyncBadge } from '@/components/SyncBadge'
 import { FEATURES } from '@/constants/features'
 import { SKILLS } from '@/content/manifest'
@@ -58,6 +60,9 @@ export function Record() {
   const totalReview = Object.values(missed).reduce((a, b) => a + b, 0)
   const earnedTotal = rows.filter((r) => r.earned).length
   const scored = rows.filter((r) => r.preTest !== null)
+  const hasAnyMissionProgress = Object.values(sessionProgress).some(
+    (lp) => lp.discussionDone || lp.easy.completed || lp.medium.completed || lp.hard.completed,
+  )
   const avgCheck = scored.length
     ? Math.round(scored.reduce((a, r) => a + (r.preTest ?? 0), 0) / scored.length)
     : null
@@ -107,6 +112,22 @@ export function Record() {
         </p>
         <SyncBadge />
       </div>
+
+      {!hasAnyMissionProgress && earnedTotal === 0 && (
+        <div className="mx-auto mb-5 w-full max-w-3xl">
+          <StateFeedback
+            variant="empty"
+            compact
+            title="Your mission record is waiting for your first stop"
+            reason="Scores appear here as soon as you finish your first discussion or activity on the Community Map."
+            nextStep="Start Level 1: Maricangcang Lake with Cardo to record your first progress check!"
+            action={{
+              label: 'Start Level 1',
+              onClick: () => navigate('/level/1'),
+            }}
+          />
+        </div>
+      )}
 
       <ul className="mx-auto mb-5 grid w-full max-w-3xl grid-cols-3 gap-2.5 sm:gap-4">
         {tiles.map((t) => (
@@ -179,9 +200,7 @@ export function Record() {
       <section className="mx-auto mt-5 w-full max-w-3xl rounded-[24px] bg-cream p-4 shadow-[0_14px_28px_-18px_rgb(8_12_52/0.7)] ring-1 ring-navy/10 sm:p-5">
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <h2 className="text-[20px] text-indigo">Community Missions</h2>
-          <span className="rounded-pill bg-yellow px-2.5 py-0.5 text-[12px] font-extrabold text-indigo">
-            ● {coins} coins
-          </span>
+          <CoinPill coins={coins} compact />
         </div>
         <ul className="flex flex-col gap-2">
           {SESSION_SUMMARIES.filter((s) => s.playable).map((summary) => {
@@ -267,7 +286,7 @@ export function Record() {
         onClick={() => navigate('/hub')}
         className="btn-chunky mx-auto mt-4 block w-full max-w-3xl bg-turquoise py-4 text-on-turquoise"
       >
-        See my pups
+        Back to Community Hub
       </button>
 
       <Sheet

@@ -1,7 +1,10 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { CoinPill } from '@/components/CoinPill'
 import { CheckGlyph } from '@/components/LessonParts'
 import { PupAvatar } from '@/components/PupAvatar'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
+import { StateFeedback } from '@/components/StateFeedback'
 import {
   GARAGE_ITEMS,
   GARAGE_WALLS,
@@ -19,6 +22,7 @@ import { useGameStore } from '@/store/gameStore'
    =========================================================================== */
 
 export function RescueGarage() {
+  const navigate = useNavigate()
   const back = useBack()
   const coins = useGameStore((s) => s.coins)
   const garage = useGameStore((s) => s.garage)
@@ -29,14 +33,17 @@ export function RescueGarage() {
   const toggleGarageItem = useGameStore((s) => s.toggleGarageItem)
 
   const [tab, setTab] = useState<'walls' | 'items'>('walls')
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<{
+    kind: 'success' | 'info'
+    title: string
+    detail: string
+  } | null>(null)
 
   const activeWall = GARAGE_WALL_BY_ID[garage.selectedWall] ?? GARAGE_WALLS[0]!
   const pup = PUP_BY_ID[avatarId] ?? SKILLS[0]!.pup
 
-  function showNotice(msg: string) {
-    setNotice(msg)
-    window.setTimeout(() => setNotice(null), 2200)
+  function showNotice(kind: 'success' | 'info', title: string, detail: string) {
+    setNotice({ kind, title, detail })
   }
 
   return (
@@ -45,14 +52,7 @@ export function RescueGarage() {
       subtitle="Customize your 2D station with mission coins"
       onBack={back}
       wide
-      headerRight={
-        <span
-          aria-label={`${coins} coins`}
-          className="rounded-pill bg-yellow px-3.5 py-1.5 font-display text-[15px] font-bold text-indigo shadow-[0_2px_0_0_rgb(26_43_76/0.15)]"
-        >
-          ● {coins}
-        </span>
-      }
+      headerRight={<CoinPill coins={coins} />}
     >
       <div className="flex flex-col gap-4">
         {/* Live 2D Garage Preview */}
@@ -96,13 +96,62 @@ export function RescueGarage() {
           </p>
         </section>
 
+        {garage.placedItems.length === 0 && (
+          <StateFeedback
+            variant="empty"
+            compact
+            className="mx-auto w-full max-w-[560px]"
+            title="Your garage has no decorations yet"
+            reason="Decorations unlock with mission coins from Community Map levels."
+            nextStep={
+              coins >= 20
+                ? 'Open the Decorations tab below to buy and place your first item!'
+                : 'Finish a stage on the Community Map to earn more mission coins!'
+            }
+            action={
+              coins >= 20 && tab === 'walls'
+                ? {
+                    label: 'Browse Decorations',
+                    onClick: () => {
+                      play('tap')
+                      setTab('items')
+                    },
+                  }
+                : {
+                    label: 'Earn coins on Community Map',
+                    onClick: () => navigate('/map'),
+                  }
+            }
+          />
+        )}
+
         {notice && (
-          <p
-            role="status"
-            className="mx-auto w-full max-w-[560px] rounded-pill bg-indigo px-4 py-2 text-center text-[14px] font-bold text-yellow"
-          >
-            {notice}
-          </p>
+          <div className="mx-auto w-full max-w-[560px]">
+            <StateFeedback
+              variant={notice.kind === 'success' ? 'success' : 'locked'}
+              compact
+              title={notice.title}
+              reason={notice.detail}
+              reassurance={
+                notice.kind === 'success'
+                  ? 'Saved to your Rescue Garage on this device.'
+                  : undefined
+              }
+              action={
+                notice.kind === 'info'
+                  ? {
+                      label: 'Earn coins on Community Map',
+                      onClick: () => navigate('/map'),
+                    }
+                  : undefined
+              }
+              secondaryAction={{
+                label: 'Dismiss',
+                tone: 'soft',
+                onClick: () => setNotice(null),
+              }}
+            />
+          </div>
         )}
 
         {/* Shop Tabs */}
@@ -164,14 +213,26 @@ export function RescueGarage() {
                       if (unlocked) {
                         play('tap')
                         selectGarageWall(wall.id)
-                        showNotice(`${wall.name} equipped!`)
+                        showNotice(
+                          'success',
+                          `${wall.name} equipped!`,
+                          'Your Rescue Garage now shows this wall style.',
+                        )
                       } else if (buyGarageWall(wall.id, wall.cost)) {
                         play('unlock')
-                        showNotice(`Unlocked ${wall.name}!`)
+                        showNotice(
+                          'success',
+                          `Unlocked ${wall.name}!`,
+                          `Spent ${wall.cost} coins and equipped your new wall right away.`,
+                        )
                       } else {
                         play('locked')
                         buzz(40)
-                        showNotice(`Need ${wall.cost} coins — complete more missions!`)
+                        showNotice(
+                          'info',
+                          `Need ${wall.cost - coins} more coins`,
+                          `${wall.name} costs ${wall.cost} coins. Complete another stage on the Community Map to earn more!`,
+                        )
                       }
                     }}
                     className={`btn-chunky w-full py-2.5 text-[14px] ${
@@ -216,13 +277,28 @@ export function RescueGarage() {
                       if (unlocked) {
                         play('tap')
                         toggleGarageItem(item.id)
+                        showNotice(
+                          'success',
+                          placed ? `Removed ${item.name}` : `Placed ${item.name}!`,
+                          placed
+                            ? 'Stored back in your item shelf — you can place it again anytime.'
+                            : 'Now visible inside your Rescue Garage preview!',
+                        )
                       } else if (buyGarageItem(item.id, item.cost)) {
                         play('unlock')
-                        showNotice(`Unlocked and placed ${item.name}!`)
+                        showNotice(
+                          'success',
+                          `Unlocked and placed ${item.name}!`,
+                          `Spent ${item.cost} coins — your new decoration is up in the garage.`,
+                        )
                       } else {
                         play('locked')
                         buzz(40)
-                        showNotice(`Need ${item.cost} coins — complete more missions!`)
+                        showNotice(
+                          'info',
+                          `Need ${item.cost - coins} more coins`,
+                          `${item.name} costs ${item.cost} coins. Complete more reading missions to collect coins!`,
+                        )
                       }
                     }}
                     className={`btn-chunky flex w-full items-center justify-center gap-1 py-2.5 text-[13px] ${

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
+import { FEATURES } from '@/constants/features'
 import { useGameStore } from '@/store/gameStore'
+import { syncNow } from '@/sync/manager'
 import { CheckGlyph, RetryGlyph, ClockGlyph } from './LessonParts'
 
 /* ===========================================================================
@@ -66,7 +68,7 @@ export function SyncBadge({ className = '' }: { className?: string }) {
       break
     case 'error':
       icon = '!'
-      text = 'Your work is saved. It will try to send again.'
+      text = "Couldn't send right now — not your fault! Your work is safely saved here."
       break
     case 'disabled':
       // The build has no teacher dashboard attached. There is nothing to
@@ -77,14 +79,25 @@ export function SyncBadge({ className = '' }: { className?: string }) {
   }
 
   return (
-    <p
-      className={`flex items-start gap-2 text-left text-[14px] leading-5 text-navy/80 ${className}`}
+    <div
+      className={`flex flex-wrap items-center justify-between gap-2 text-left text-[14px] leading-5 text-navy/80 ${className}`}
       role="status"
     >
-      <span aria-hidden="true" className="mt-0.5 flex shrink-0 items-center justify-center font-bold text-turquoise">
-        {icon}
-      </span>
-      <span>{text}</span>
-    </p>
+      <p className="flex min-w-0 flex-1 items-start gap-2">
+        <span aria-hidden="true" className="mt-0.5 flex shrink-0 items-center justify-center font-bold text-turquoise">
+          {icon}
+        </span>
+        <span>{text}</span>
+      </p>
+      {status === 'error' && FEATURES.teacherSync && (
+        <button
+          type="button"
+          onClick={() => void syncNow()}
+          className="shrink-0 rounded-pill bg-yellow px-3 py-1 text-[12px] font-extrabold text-indigo shadow-xs hover:bg-yellow-soft"
+        >
+          Try again
+        </button>
+      )}
+    </div>
   )
 }

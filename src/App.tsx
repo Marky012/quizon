@@ -1,9 +1,11 @@
 import { Suspense, useEffect, type ComponentType } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ScreenFrame } from '@/components/ScreenFrame'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { OfflineBanner } from '@/components/OfflineBanner'
 import { DevFallback } from '@/components/RouteFallback'
 import { SkyClouds } from '@/components/SkyClouds'
+import { StateFeedback } from '@/components/StateFeedback'
 import { AppHistoryRecorder } from '@/lib/appBack'
 
 import { Boot } from '@/screens/Boot'
@@ -174,11 +176,20 @@ function LazyScreen({ route: r }: { route: LazyRoute }) {
 }
 
 function NotFound() {
+  const navigate = useNavigate()
   return (
-    <ScreenFrame title="QuizOn!">
-      <p className="card-cream p-4 text-indigo">
-        That page does not exist. Go back to the hub and pick a stage.
-      </p>
+    <ScreenFrame title="Page not found" onBack={() => navigate('/hub')}>
+      <StateFeedback
+        variant="error"
+        title="We could not find that page"
+        reason="This link does not match a QuizOn! screen, so nothing is broken on your end."
+        reassurance="Your saved coins, pups, and mission progress are safe."
+        nextStep="Return to the Community Hub to choose your next reading mission."
+        action={{
+          label: 'Go to Community Hub',
+          onClick: () => navigate('/hub'),
+        }}
+      />
     </ScreenFrame>
   )
 }
@@ -191,6 +202,8 @@ export function App() {
           the location. See lib/appBack.ts. */}
       <AppHistoryRecorder />
       <RouteChangeEffects />
+      {/* Persistent non-blocking offline notice explaining what still works offline. */}
+      <OfflineBanner />
       {/* The drifting sky. Fixed and z-index -1, so it sits on the backdrop
           and behind every screen: no screen ever has to know it is there. */}
       <SkyClouds />

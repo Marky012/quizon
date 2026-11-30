@@ -309,6 +309,24 @@ export function SessionStepView({
         />
       )}
 
+      {step.kind === 'sentence-builder' && (
+        <SentenceBuilderBody
+          step={step}
+          resolved={resolved}
+          onWrong={(msg) => {
+            play('incorrect')
+            setHadWrongAttempt(true)
+            setFeedback({ correct: false, text: msg })
+          }}
+          onSolve={(msg, isCorrect) => {
+            play(isCorrect ? 'correct' : 'incorrect')
+            if (!isCorrect) setHadWrongAttempt(true)
+            setFeedback({ correct: isCorrect, text: msg })
+            markComplete(isCorrect)
+          }}
+        />
+      )}
+
       {/* Three-Channel Feedback Panel */}
       {feedback && (
         <div
@@ -1401,6 +1419,152 @@ function TwoStepVaultBody({
             })}
           </div>
         </div>
+      )}
+    </div>
+  )
+}
+
+/* ===========================================================================
+   9. SENTENCE BUILDER BODY (Choose one phrase per part to form a statement)
+   =========================================================================== */
+
+function SentenceBuilderBody({
+  step,
+  resolved,
+  onWrong,
+  onSolve,
+}: {
+  step: Extract<SessionStep, { kind: 'sentence-builder' }>
+  resolved: boolean
+  onWrong: (msg: string) => void
+  onSolve: (msg: string, isCorrect: boolean) => void
+}) {
+  const [picked, setPicked] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setPicked({})
+  }, [step.id])
+
+  const allPicked = step.parts.every((p) => Boolean(picked[p.id]))
+
+  function selectPart(partId: string, optionId: string) {
+    if (resolved) return
+    play('tap')
+    setPicked((prev) => ({ ...prev, [partId]: optionId }))
+  }
+
+  function check() {
+    if (!allPicked) {
+      onWrong('Pick one phrase for every part before checking your sentence!')
+      return
+    }
+    const ok = step.parts.every((p) => picked[p.id] === p.correctId)
+    onSolve(step.explanation, ok)
+  }
+
+  return (
+    <div className="flex flex-col gap-3.5">
+      <p className="font-display text-[18px] font-bold leading-6 text-indigo">{step.prompt}</p>
+
+      {/* Live Assembled Preview */}
+      <div className="card-cream border-2 border-indigo/20 bg-yellow-soft/65 p-4 text-indigo">
+        <p className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-navy/75">
+          {step.previewLabel ?? 'Your Sentence'}
+        </p>
+        <p className="text-[16px] font-bold leading-7">
+          {step.parts.map((part, i) => {
+            const optId = picked[part.id]
+            const opt = part.options.find((o) => o.id === optId)
+            const ok = optId === part.correctId
+            return (
+              <span key={part.id}>
+                {i > 0 && ' '}
+                <span
+                  className={`inline-block rounded-[10px] px-2 py-0.5 ${
+                    resolved
+                      ? ok
+                        ? 'bg-lime-soft text-indigo ring-1 ring-lime'
+                        : 'bg-coral-soft text-navy ring-1 ring-coral'
+                      : opt
+                        ? 'bg-turquoise-soft text-indigo ring-1 ring-turquoise'
+                        : 'border border-dashed border-navy/35 bg-white/80 text-navy/55'
+                  }`}
+                >
+                  {opt ? opt.text : '________'}
+                </span>
+              </span>
+            )
+          })}
+        </p>
+      </div>
+
+      {/* Phrase Parts */}
+      <div className="flex flex-col gap-3">
+        {step.parts.map((part) => {
+          const pickedId = picked[part.id]
+          return (
+            <div key={part.id} className="card-cream flex flex-col gap-2 p-3.5">
+              <p className="text-[14px] font-extrabold text-indigo">{part.label}</p>
+              <div className="flex flex-col gap-2">
+                {part.options.map((opt, idx) => {
+                  const isSel = pickedId === opt.id
+                  const isRight = opt.id === part.correctId
+                  const showCorrect = resolved && isRight
+                  const showWrong = resolved && isSel && !isRight
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={resolved}
+                      aria-pressed={isSel}
+                      onClick={() => selectPart(part.id, opt.id)}
+                      className={`option-btn ${
+                        showCorrect
+                          ? 'option-correct'
+                          : showWrong
+                            ? 'option-incorrect'
+                            : isSel
+                              ? 'bg-turquoise-soft ring-2 ring-turquoise'
+                              : 'option-idle'
+                      } flex w-full items-center gap-3 px-4 py-3 text-indigo`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[14px] font-extrabold ${
+                          showCorrect
+                            ? 'bg-indigo text-cream'
+                            : showWrong
+                              ? 'bg-navy text-cream'
+                              : isSel
+                                ? 'bg-turquoise text-on-turquoise'
+                                : 'bg-indigo-soft text-indigo'
+                        }`}
+                      >
+                        {showCorrect ? '✓' : showWrong ? '✕' : LETTERS[idx]}
+                      </span>
+                      <span className="flex-1 text-left text-[15px] leading-5">{opt.text}</span>
+                      {(showCorrect || showWrong) && (
+                        <span className="shrink-0 text-[12px] font-extrabold tracking-wide">
+                          {showCorrect ? 'TAMA' : 'MALI'}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {!resolved && (
+        <button
+          type="button"
+          onClick={check}
+          className="btn-chunky w-full bg-yellow py-3.5 text-indigo"
+        >
+          Check My Generalization
+        </button>
       )}
     </div>
   )

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
 import { PupAvatar } from '@/components/PupAvatar'
 import { Sheet } from '@/components/Sheet'
+import { StateFeedback } from '@/components/StateFeedback'
 import { SKILL_BY_ID } from '@/content/manifest'
 import { selectActivatedPups, useGameStore } from '@/store/gameStore'
 
@@ -62,31 +63,26 @@ export function SessionHintSheet({
           </button>
         </div>
       ) : activatedSkills.length === 0 ? (
-        <div className="flex flex-col gap-4">
-          <p className="text-[15px] leading-6 text-navy">
-            You do not have an activated helper pup yet. Complete a Community Level to collect a pup,
-            then pass its short activation challenge in <strong>Pup Collection</strong>!
-          </p>
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                onClose()
-                navigate('/pups')
-              }}
-              className="btn-chunky w-full bg-yellow py-3 text-indigo"
-            >
-              Open Pup Collection
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-chunky w-full bg-indigo-soft py-3 text-indigo"
-            >
-              Keep trying on my own
-            </button>
-          </div>
-        </div>
+        <StateFeedback
+          variant="empty"
+          compact
+          title="No active pup helpers yet"
+          reason="Complete a Community Level to collect a pup, then pass its 3-question check to unlock hints here."
+          nextStep="Open Pup Collection to see your pups, or keep solving on your own!"
+          action={{
+            label: 'Open Pup Collection',
+            tone: 'yellow',
+            onClick: () => {
+              onClose()
+              navigate('/pups')
+            },
+          }}
+          secondaryAction={{
+            label: 'Keep trying on my own',
+            tone: 'soft',
+            onClick: onClose,
+          }}
+        />
       ) : (
         <div className="flex flex-col gap-3">
           <p className="text-[14px] leading-5 text-navy">
