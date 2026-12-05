@@ -945,9 +945,6 @@ export function RecordFallback() {
               <th scope="col" className="py-2 text-sm uppercase tracking-wide text-navy">
                 <Skeleton w={64} h={20} />
               </th>
-              <th scope="col" className="py-2 text-sm uppercase tracking-wide text-navy">
-                <Skeleton w={64} h={20} />
-              </th>
               <th
                 scope="col"
                 className="py-2 text-right text-sm uppercase tracking-wide text-navy"
@@ -977,9 +974,6 @@ export function RecordFallback() {
                     <Skeleton w={104} h={24} />
                   </span>
                 </th>
-                <td className="py-2 pr-2">
-                  <Skeleton w={40} h={40} radius="avatar" />
-                </td>
                 <td className="py-2 text-right tabular-nums text-indigo">
                   <Skeleton w={48} h={20} className="ml-auto" />
                 </td>

@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CoinPill } from '@/components/CoinPill'
 import { CheckGlyph, LockGlyph, PawGlyph, StarGlyph } from '@/components/LessonParts'
-import { PupAvatar } from '@/components/PupAvatar'
 import { ProgressBar, ScreenFrame, useBack } from '@/components/ScreenFrame'
 import { Sheet } from '@/components/Sheet'
 import { SkillSymbol } from '@/components/SkillSymbol'
@@ -477,7 +476,7 @@ export function Record() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[440px] border-collapse text-left">
+                <table className="w-full min-w-[300px] border-collapse text-left">
                   <caption className="sr-only">
                     Reading record: one row per reading skill, showing whether the helper is
                     earned, how often it was called, and how many items need review.
@@ -489,12 +488,6 @@ export function Record() {
                         className="px-1.5 py-2 text-[11px] font-extrabold uppercase tracking-wide text-navy/80 sm:text-xs"
                       >
                         Skill
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-1.5 py-2 text-[11px] font-extrabold uppercase tracking-wide text-navy/80 sm:text-xs"
-                      >
-                        Helper
                       </th>
                       <th
                         scope="col"
@@ -539,14 +532,6 @@ export function Record() {
                             </div>
                           </div>
                         </th>
-                        <td className="py-2.5 pr-2">
-                          <PupAvatar
-                            pup={skill.pup}
-                            size={40}
-                            plain
-                            className={earned ? '' : 'grayscale opacity-75'}
-                          />
-                        </td>
                         <td className="px-1.5 py-2.5 text-right tabular-nums sm:px-2">
                           {preTest === null ? (
                             <span className="text-[14px] font-bold text-navy/45">—</span>
