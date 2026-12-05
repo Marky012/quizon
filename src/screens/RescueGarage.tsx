@@ -5,6 +5,7 @@ import { CheckGlyph } from '@/components/LessonParts'
 import { PupAvatar } from '@/components/PupAvatar'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
 import { StateFeedback } from '@/components/StateFeedback'
+import { showToast } from '@/components/Toast'
 import {
   GARAGE_ITEMS,
   GARAGE_WALLS,
@@ -33,17 +34,29 @@ export function RescueGarage() {
   const toggleGarageItem = useGameStore((s) => s.toggleGarageItem)
 
   const [tab, setTab] = useState<'walls' | 'items'>('walls')
-  const [notice, setNotice] = useState<{
-    kind: 'success' | 'info'
-    title: string
-    detail: string
-  } | null>(null)
 
   const activeWall = GARAGE_WALL_BY_ID[garage.selectedWall] ?? GARAGE_WALLS[0]!
   const pup = PUP_BY_ID[avatarId] ?? SKILLS[0]!.pup
 
   function showNotice(kind: 'success' | 'info', title: string, detail: string) {
-    setNotice({ kind, title, detail })
+    showToast(
+      kind === 'success'
+        ? {
+            variant: 'success',
+            title,
+            reason: detail,
+            reassurance: 'Saved to your Rescue Garage on this device.',
+          }
+        : {
+            variant: 'locked',
+            title,
+            reason: detail,
+            action: {
+              label: 'Earn coins on Community Map',
+              onClick: () => navigate('/map'),
+            },
+          },
+    )
   }
 
   return (
@@ -123,35 +136,6 @@ export function RescueGarage() {
                   }
             }
           />
-        )}
-
-        {notice && (
-          <div className="mx-auto w-full max-w-[560px]">
-            <StateFeedback
-              variant={notice.kind === 'success' ? 'success' : 'locked'}
-              compact
-              title={notice.title}
-              reason={notice.detail}
-              reassurance={
-                notice.kind === 'success'
-                  ? 'Saved to your Rescue Garage on this device.'
-                  : undefined
-              }
-              action={
-                notice.kind === 'info'
-                  ? {
-                      label: 'Earn coins on Community Map',
-                      onClick: () => navigate('/map'),
-                    }
-                  : undefined
-              }
-              secondaryAction={{
-                label: 'Dismiss',
-                tone: 'soft',
-                onClick: () => setNotice(null),
-              }}
-            />
-          </div>
         )}
 
         {/* Shop Tabs */}
