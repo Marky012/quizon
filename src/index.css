@@ -1171,4 +1171,26 @@
     background-color: var(--color-yellow-soft);
     box-shadow: 0 2px 0 0 rgb(26 43 76 / 0.12);
   }
+
+  /* Smooth top & bottom edge fade when Hub content scrolls vertically on
+     wide laptop windows so overflowing cards dissolve cleanly instead of
+     looking harshly cropped. */
+  @media (min-width: 1024px) {
+    .hub-scroll-fade {
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0px,
+        black 28px,
+        black calc(100% - 28px),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0px,
+        black 28px,
+        black calc(100% - 28px),
+        transparent 100%
+      );
+    }
+  }
 }

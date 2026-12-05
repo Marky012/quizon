@@ -167,44 +167,46 @@ export function Hub() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 overflow-y-auto px-4 py-3 lg:px-8 [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto [@media(max-height:700px)]:gap-2 [@media(max-height:700px)]:py-1">
+      <main className="hub-scroll-fade mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 overflow-y-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:py-7 [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto [@media(max-height:700px)]:gap-2 [@media(max-height:700px)]:py-2">
         <section
           aria-label="Your progress at a glance"
-          className="mx-auto flex w-full max-w-[600px] shrink-0 items-center gap-3 rounded-[22px] bg-indigo/80 px-3.5 py-2.5 text-cream shadow-[inset_0_1px_0_0_rgb(255_255_255/0.2),0_14px_26px_-16px_rgb(8_12_52/0.7)] ring-1 ring-white/15 backdrop-blur-md [@media(max-height:620px)]:hidden"
+          className="mx-auto flex w-full max-w-[600px] shrink-0 flex-col items-stretch gap-2.5 rounded-[22px] bg-indigo/80 px-3.5 py-2.5 text-cream shadow-[inset_0_1px_0_0_rgb(255_255_255/0.2),0_14px_26px_-16px_rgb(8_12_52/0.7)] ring-1 ring-white/15 backdrop-blur-md sm:flex-row sm:items-center sm:gap-3 [@media(max-height:620px)]:hidden"
         >
-          <img
-            src="/assets/quest/cardo-welcome.webp"
-            alt=""
-            aria-hidden="true"
-            width={48}
-            height={48}
-            className="h-11 w-11 shrink-0 rounded-[14px] bg-yellow object-contain p-0.5 shadow-[inset_0_-3px_0_0_rgb(26_43_76/0.15)]"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-[19px] leading-6 text-white">
-              Hi, <span className="text-yellow">{nickname || 'Reader'}</span>!
-            </p>
-            {latestActiveRun ? (
-              <button
-                type="button"
-                onClick={() => {
-                  play('tap')
-                  navigate(`/level/${latestActiveRun.levelId}/${latestActiveRun.stageId}`)
-                }}
-                className="mt-0.5 inline-flex items-center gap-1 rounded-pill bg-turquoise px-2.5 py-0.5 text-[12px] font-extrabold text-on-turquoise shadow-xs hover:brightness-105"
-              >
-                <span>
-                  Resume Level {latestActiveRun.levelId} · Step {latestActiveRun.stepIndex + 1}/
-                  {latestActiveRun.totalSteps}
-                </span>
-              </button>
-            ) : (
-              <p className="truncate text-[13px] leading-4 text-cream/80">
-                Community Hub · Ready for your next mission?
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <img
+              src="/assets/quest/cardo-welcome.webp"
+              alt=""
+              aria-hidden="true"
+              width={48}
+              height={48}
+              className="h-11 w-11 shrink-0 rounded-[14px] bg-yellow object-contain p-0.5 shadow-[inset_0_-3px_0_0_rgb(26_43_76/0.15)]"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-display text-[19px] leading-6 text-white">
+                Hi, <span className="text-yellow">{nickname || 'Reader'}</span>!
               </p>
-            )}
+              {latestActiveRun ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    play('tap')
+                    navigate(`/level/${latestActiveRun.levelId}/${latestActiveRun.stageId}`)
+                  }}
+                  className="mt-0.5 inline-flex items-center gap-1 rounded-pill bg-turquoise px-2.5 py-0.5 text-[12px] font-extrabold text-on-turquoise shadow-xs hover:brightness-105"
+                >
+                  <span>
+                    Resume Level {latestActiveRun.levelId} · Step {latestActiveRun.stepIndex + 1}/
+                    {latestActiveRun.totalSteps}
+                  </span>
+                </button>
+              ) : (
+                <p className="text-[13px] leading-4 text-cream/85">
+                  Community Hub · Ready for your next mission?
+                </p>
+              )}
+            </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:justify-end">
             <CoinPill coins={coins} compact />
             <span className="flex items-center gap-1 rounded-pill bg-white/12 px-2.5 py-1 text-[13px] font-extrabold ring-1 ring-inset ring-white/15">
               <PawGlyph className="h-3.5 w-3.5 text-turquoise" />
