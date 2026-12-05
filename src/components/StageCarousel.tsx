@@ -355,13 +355,6 @@ export function StageCarousel({
                     the door is shut, so showing the room behind it would be a
                     lie. The lock is a drawn SVG, not the ðŸ”’ character, for the
                     same optical-centring reason as the header gear. */}
-                {!card.locked && (
-                  <>
-                    <span aria-hidden="true" className="stage-sparkle left-5 top-14" />
-                    <span aria-hidden="true" className="stage-sparkle right-6 top-24 !h-2 !w-2" style={{ animationDelay: '600ms' }} />
-                    <span aria-hidden="true" className="stage-sparkle bottom-28 left-7 !h-2 !w-2" style={{ animationDelay: '1200ms' }} />
-                  </>
-                )}
                 <span className={`flex min-h-0 flex-1 items-center justify-center`}>
                   <span
                     className={`flex h-36 w-36 items-center justify-center rounded-[24px] [@media(max-height:700px)]:h-24 [@media(max-height:700px)]:w-24 ${

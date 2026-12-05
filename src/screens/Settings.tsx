@@ -3,12 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { CoinPill } from '@/components/CoinPill'
 import { CheckGlyph, VolumeOffGlyph, VolumeOnGlyph } from '@/components/LessonParts'
 import { NetworkBadge } from '@/components/NetworkBadge'
-import { PupAvatar } from '@/components/PupAvatar'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
 import { StateFeedback } from '@/components/StateFeedback'
 import { SyncBadge } from '@/components/SyncBadge'
 import { FEATURES, ROADMAP } from '@/constants/features'
-import { PUP_BY_ID, SKILLS } from '@/content/manifest'
 import { SESSION_SUMMARIES } from '@/content/sessions'
 import { WORLD } from '@/content/world'
 import { play } from '@/lib/audio'
@@ -39,7 +37,6 @@ export function Settings() {
 
   const soundEnabled = useGameStore((s) => s.soundEnabled)
   const toggleSound = useGameStore((s) => s.toggleSound)
-  const avatarId = useGameStore((s) => s.avatarId)
   const playerGender = useGameStore((s) => s.playerGender)
   const playerFullName = useGameStore((s) => s.playerFullName)
   const playerNickname = useGameStore((s) => s.playerNickname)
@@ -54,7 +51,6 @@ export function Settings() {
 
   const playableCount = SESSION_SUMMARIES.filter((s) => s.playable).length
   const levelsDone = completedLevelsCount(sessionProgress, SESSION_SUMMARIES)
-  const activePup = PUP_BY_ID[avatarId] ?? SKILLS[0]!.pup
   const playerAvatarSrc =
     playerGender === 'boy' ? '/assets/players/boy.png' : '/assets/players/girl.png'
 
@@ -114,7 +110,7 @@ export function Settings() {
           className="hero-surface flex flex-col gap-3.5 p-4 sm:p-5"
         >
           <div className="flex items-center gap-3.5">
-            <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] bg-yellow-soft p-1 shadow-[inset_0_-3px_0_0_rgb(26_43_76/0.15)]">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[18px] bg-yellow-soft p-1 shadow-[inset_0_-3px_0_0_rgb(26_43_76/0.15)]">
               <img
                 src={playerAvatarSrc}
                 alt=""
@@ -122,23 +118,10 @@ export function Settings() {
                 className="h-full w-full object-contain"
                 decoding="async"
               />
-              <span className="absolute -right-2 -bottom-2 rounded-full bg-cream p-0.5 shadow-xs ring-2 ring-indigo/20">
-                <PupAvatar pup={activePup} size={30} plain />
-              </span>
             </div>
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-block rounded-pill bg-white/15 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-yellow">
-                  Junior Reporter Profile
-                </span>
-                {!FEATURES.profileEdit && (
-                  <span className="rounded-pill bg-white/12 px-2.5 py-0.5 text-[11px] font-bold text-cream/85">
-                    Profile editing coming soon
-                  </span>
-                )}
-              </div>
-              <h2 className="mt-1 truncate font-display text-[22px] font-bold leading-7 text-cream">
+              <h2 className="truncate font-display text-[22px] font-bold leading-7 text-cream">
                 {playerNickname || 'Reader'}
               </h2>
               <p className="truncate text-[14px] font-semibold text-cream/90">
