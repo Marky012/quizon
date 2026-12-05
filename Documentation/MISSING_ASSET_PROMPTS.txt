@@ -1,5 +1,5 @@
-QUIZON! — MISSING ASSET GENERATION PROMPTS (LEVELS 2–5)
-==========================================================
+QUIZON! — COMPLETE ASSET-GENERATION PROMPT PACK (LEVELS 1–5 + GARAGE)
+==========================================================================
 
 Status Summary
 --------------
@@ -12,15 +12,29 @@ Already Complete in quizon/public/assets/:
   hub-records.webp)
 - Cardo portraits (quest/cardo-idle/welcome/explain/celebrate/encourage/victory.webp)
 - Clue badge & level-complete frame (quest/clue-discovered.webp, level-complete-frame.webp)
-- Rescue Garage walls & items (quest/garage-wall-*.webp, garage-item-*.webp)
+- Rescue Garage starter catalog: 3 walls (cream, blue, brick) + 6 items
+  (plant, box, pennant, lamp, shelf, mat) = 425 coins total to buy everything
 - Level 1 scene: Maricangcang Lake (quest/scene-level-1.webp)
 - Generic fallback scene: Reading Corner (quest/scene-reading-corner.webp)
 
-What Is Still Needed
---------------------
-Levels 2, 3, 4, and 5 currently share the generic Reading Corner banner.
-Generate the 7 packs below so every playable Barangay Quezon stop has its own
-scene, key story clue cards, and custom map marker badges.
+Why More Assets Are Recommended
+-------------------------------
+1. Unique Level Scenes (Prompts 1–4): Levels 2–5 currently share the generic
+   Reading Corner banner instead of their real Barangay Quezon locations.
+2. Rescue Garage Economy Gap (Prompts 8–10): Players earn ~1,200+ coins
+   across Levels 1–5, while the current shop maxes out at 425 coins. Adding
+   2 walls + 6 themed decorations doubles customization variety and gives
+   learners exciting coin goals to work toward!
+3. Story & Map Visual Polish (Prompts 5–7 & 11–12): Inline picture cards
+   for Levels 4–5, custom map badges for Levels 2–5, friendly Barangay NPC
+   portraits during story dialogue, and celebration/badge stickers.
+
+Recommended Generation Order
+----------------------------
+- Priority 1 (Must Have First): Prompts 1–4 (Level 2–5 location scenes)
+- Priority 2 (Rescue Garage Expansion): Prompts 8–10 (2 new walls + 6 items)
+- Priority 3 (Story & Map Polish): Prompts 5–7, 11–12 (clue cards, map
+  badges, community NPC portraits, reward emblems)
 Note: Do NOT generate Levels 6–8 assets until SESSION-6..8.docx arrive.
 
 GLOBAL STYLE SUFFIX (Append to every prompt below)
@@ -34,9 +48,13 @@ offline-first mobile PWA, readable at small phone size, no text, no letters,
 no numbers, no brand logos, no watermarks, no copyrighted character
 resemblance. Keep the composition uncluttered."
 
+==========================================================================
+BATCH 1 — CORE LEVEL SCENES & MISSION VISUALS (PROMPTS 1–7)
+==========================================================================
+
 --------------------------------------------------------------------------
 PROMPT 1 — LEVEL 2 SCENE: SIMIFRU BANANA FARM (scene-level-2.webp)
-Target size: 3:2 landscape (960 x 640 px), optimized WebP under 120 KB
+Priority 1 | Target size: 3:2 landscape (960 x 640 px), WebP under 120 KB
 --------------------------------------------------------------------------
 Create an original 2D establishing illustration for an educational reading
 mission at Simifru Banana Farm in Barangay Quezon, Tagbina, Surigao del Sur.
@@ -49,7 +67,7 @@ or watermarks.
 
 --------------------------------------------------------------------------
 PROMPT 2 — LEVEL 3 SCENE: QUEZON BARANGAY HALL (scene-level-3.webp)
-Target size: 3:2 landscape (960 x 640 px), optimized WebP under 120 KB
+Priority 1 | Target size: 3:2 landscape (960 x 640 px), WebP under 120 KB
 --------------------------------------------------------------------------
 Create an original 2D establishing illustration of Quezon Barangay Hall in a
 rural Philippine community. Show a clean, welcoming single-story community
@@ -61,7 +79,7 @@ text, letters, flags with text, posters with words, people, or characters.
 
 --------------------------------------------------------------------------
 PROMPT 3 — LEVEL 4 SCENE: QUEZON TABOGS RESTAURANT (scene-level-4.webp)
-Target size: 3:2 landscape (960 x 640 px), optimized WebP under 120 KB
+Priority 1 | Target size: 3:2 landscape (960 x 640 px), WebP under 120 KB
 --------------------------------------------------------------------------
 Create an original 2D establishing illustration of Quezon Tabogs Restaurant, a
 cozy neighborhood eatery. Show a warm, clean dining area with wooden tables,
@@ -73,7 +91,7 @@ include people or characters.
 
 --------------------------------------------------------------------------
 PROMPT 4 — LEVEL 5 SCENE: SEMACIO STORE (scene-level-5.webp)
-Target size: 3:2 landscape (960 x 640 px), optimized WebP under 120 KB
+Priority 1 | Target size: 3:2 landscape (960 x 640 px), WebP under 120 KB
 --------------------------------------------------------------------------
 Create an original 2D establishing illustration inside Semacio Store, a clean
 and friendly neighborhood variety store in Barangay Quezon. Show neat wooden
@@ -87,8 +105,8 @@ text. Do not include characters or people.
 
 --------------------------------------------------------------------------
 PROMPT 5 — LEVEL 4 CLUE ILLUSTRATION CARDS (clue-cards-level-4.png)
-Target size: 3 square panels side-by-side (each 256 x 256 px), transparent or
-cream background
+Priority 3 | Target size: 3 square panels side-by-side (each 256 x 256 px),
+transparent or cream background
 --------------------------------------------------------------------------
 Create a 3-panel flat 2D illustration sheet for a Grade 5 reading-clues game,
 each square panel with clean margins and zero text:
@@ -103,8 +121,8 @@ No people, no text, no arrows, no X/check symbols.
 
 --------------------------------------------------------------------------
 PROMPT 6 — LEVEL 5 SEMACIO STORE CATEGORY ICONS (store-shelves-level-5.png)
-Target size: 3 square icons side-by-side (each 256 x 256 px), transparent
-background
+Priority 3 | Target size: 3 square icons side-by-side (each 256 x 256 px),
+transparent background
 --------------------------------------------------------------------------
 Create a 3-icon flat 2D vector sticker set for a neighborhood store reading
 activity, clean transparent background, zero text or labels:
@@ -119,7 +137,7 @@ No words, no brand logos, no price numbers.
 
 --------------------------------------------------------------------------
 PROMPT 7 — COMMUNITY MAP BADGE MARKERS FOR LEVELS 2–5 (map-badges-2-5.png)
-Target size: 4 circular badge illustrations (each 96 x 96 px) on transparent
+Priority 3 | Target size: 4 circular badges (each 96 x 96 px), transparent
 background
 --------------------------------------------------------------------------
 Create 4 matching circular 2D map-marker badge illustrations in the exact
@@ -133,4 +151,103 @@ chunky rounded style of QuizOn!'s Maricangcang Lake marker, no numbers or text:
 - Badge D (Level 5 — Semacio Store): Cheerful neighborhood store awning with
   tidy colorful goods and a small shopping basket.
 Keep silhouettes bold so each badge reads clearly at 48 x 48 px on a phone.
+[Append GLOBAL STYLE SUFFIX]
+
+==========================================================================
+BATCH 2 — RESCUE GARAGE EXPANSION PACK (PROMPTS 8–10)
+==========================================================================
+
+--------------------------------------------------------------------------
+PROMPT 8 — 2 NEW RESCUE GARAGE WALL BACKGROUNDS (garage-wall-wood / mint)
+Priority 2 | Target size: two 16:10 rooms (960 x 600 px each), WebP under
+90 KB
+--------------------------------------------------------------------------
+Create 2 matching flat 2D interior room backgrounds for QuizOn!'s Rescue
+Garage customization preview, matching the exact camera angle (front-facing
+empty wall + wooden baseboard + clean floor strip at the bottom 25%, soft
+top ceiling beam shadow, generous open center floor & wall space for layering
+decorations and a small puppy in the bottom center):
+- Variant 1 (`garage-wall-wood.webp`): Warm bamboo and honey-wood cabin
+  paneling with a cozy golden-amber floor and one small sunlit window on the
+  upper left with green leaves outside.
+- Variant 2 (`garage-wall-mint.webp`): Fresh seafoam-mint painted wainscoting
+  wall with a crisp cream upper border, pale oak floor, and soft sky daylight.
+Keep the walls uncluttered (no furniture, no lamps, no plants, no dogs, no
+text or posters).
+[Append GLOBAL STYLE SUFFIX]
+
+--------------------------------------------------------------------------
+PROMPT 9 — 3 JUNIOR REPORTER GARAGE DECORATIONS (board / desk / trophy)
+Priority 2 | Target size: 3 separated transparent PNGs -> WebP (256 x 256 px
+each), zero background
+--------------------------------------------------------------------------
+Create 3 separated flat 2D prop stickers on a pure transparent background for
+QuizOn!'s 2D Rescue Garage room customization, front-facing perspective, zero
+text or letters:
+- Item 1 (`garage-item-board.webp`): A neat wooden-framed cork mission pinboard
+  with colorful blank sticky notes, small blank paper clippings, and bright
+  turquoise/yellow pushpins (no readable text).
+- Item 2 (`garage-item-desk.webp`): A tidy compact student reporter desk
+  holding a yellow pencil cup, an open blank notebook, and a turquoise stack of
+  books.
+- Item 3 (`garage-item-trophy.webp`): A shiny golden star reading trophy cup
+  resting on a small indigo ribbon pedestal.
+Keep crisp thick outlines and flat shading so each sticker layers cleanly on a
+painted room wall.
+[Append GLOBAL STYLE SUFFIX]
+
+--------------------------------------------------------------------------
+PROMPT 10 — 3 COZY PUP & READING GARAGE DECORATIONS (bed / bowls / globe)
+Priority 2 | Target size: 3 separated transparent PNGs -> WebP (256 x 256 px
+each), zero background
+--------------------------------------------------------------------------
+Create 3 separated flat 2D prop stickers on a pure transparent background for
+QuizOn!'s 2D Rescue Garage room customization, front-facing perspective, zero
+text or letters:
+- Item 1 (`garage-item-bed.webp`): A plush round turquoise-and-yellow puppy
+  cushion bed with stitched trim and soft cozy folds.
+- Item 2 (`garage-item-bowls.webp`): A cheerful twin puppy food-and-water bowl
+  tray in bright turquoise and sunny yellow with a small paw detail.
+- Item 3 (`garage-item-globe.webp`): A charming round desk globe on a warm
+  wooden stand beside a small reading magnifying glass.
+No text, no numbers, no brand marks.
+[Append GLOBAL STYLE SUFFIX]
+
+==========================================================================
+BATCH 3 — STORY NPC PORTRAITS & REWARD EMBLEMS (PROMPTS 11–12)
+==========================================================================
+
+--------------------------------------------------------------------------
+PROMPT 11 — BARANGAY QUEZON COMMUNITY NPC PORTRAITS (Levels 2–5)
+Priority 3 | Target size: 4 square bust portraits (256 x 256 px each),
+transparent background
+--------------------------------------------------------------------------
+Create a 4-portrait flat 2D character-bust sheet on a clean transparent
+background matching Cardo's warm Grade-5 portrait proportions (chest-up,
+centered, friendly smiling expression, no text or speech bubbles):
+- NPC 1 (`npc-farmer.webp`, Level 2 Simifru Banana Farm): A friendly rural
+  banana farmer wearing a woven straw sun hat and simple collared work shirt.
+- NPC 2 (`npc-official.webp`, Level 3 Quezon Barangay Hall): A warm,
+  approachable community official in neat smart-casual collared attire
+  holding a plain clipboard.
+- NPC 3 (`npc-server.webp`, Level 4 Quezon Tabogs Restaurant): A cheerful
+  neighborhood eatery waiter wearing a crisp apron over a bright shirt.
+- NPC 4 (`npc-storekeeper.webp`, Level 5 Semacio Store): A welcoming
+  neighborhood variety storekeeper wearing a bright turquoise apron and warm
+  smile.
+Keep clothing clean, dignified, culturally respectful to rural Philippines,
+and completely free of logos or readable badges.
+[Append GLOBAL STYLE SUFFIX]
+
+--------------------------------------------------------------------------
+PROMPT 12 — MISSION REWARD & BADGE EMBLEMS (coin-chest & press-badge)
+Priority 3 | Target size: 2 square transparent stickers (256 x 256 px each)
+--------------------------------------------------------------------------
+Create 2 celebratory flat 2D sticker emblems on a pure transparent
+background matching QuizOn!'s yellow/turquoise/indigo palette, zero text:
+- Emblem 1 (`reward-coin-chest.webp`): A cheerful open turquoise-and-gold
+  treasure box overflowing with shiny golden star coins and subtle sparkles.
+- Emblem 2 (`reward-press-badge.webp`): A golden Junior Reporter star shield
+  emblem with an open storybook silhouette and turquoise ribbon tails (no words
+  or letters).
 [Append GLOBAL STYLE SUFFIX]

@@ -16,7 +16,7 @@ export const SESSION_4: SessionLevelData = {
   shortTopic: 'Drawing Conclusions',
   rewardPupId: 'waffle',
   skillId: 'wh-questions',
-  sceneImage: '/assets/quest/scene-reading-corner.webp',
+  sceneImage: '/assets/quest/scene-level-4.webp',
   stages: {
     discussion: {
       id: 'discussion',
@@ -32,7 +32,7 @@ export const SESSION_4: SessionLevelData = {
           id: 's4-d-brief',
           kind: 'briefing',
           title: 'Destination: Tabogs Restaurant',
-          sceneImage: '/assets/quest/scene-reading-corner.webp',
+          sceneImage: '/assets/quest/scene-level-4.webp',
           cardoMood: 'welcome',
           cardoPrompt:
             'Welcome to Tabogs Restaurant, Junior Reporters! Some things here are not stated directly, so your mission is to become Conclusion Detectives: look at the clues and choose what makes the most sense!',
