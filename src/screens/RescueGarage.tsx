@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CoinPill } from '@/components/CoinPill'
+import { CoinIcon, CoinPill } from '@/components/CoinPill'
 import { CheckGlyph } from '@/components/LessonParts'
 import { PupAvatar } from '@/components/PupAvatar'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
@@ -235,7 +235,7 @@ export function RescueGarage() {
                         )
                       }
                     }}
-                    className={`btn-chunky w-full py-2.5 text-[14px] ${
+                    className={`btn-chunky flex w-full items-center justify-center gap-1.5 py-2.5 text-[14px] ${
                       equipped
                         ? 'bg-lime-soft text-indigo'
                         : unlocked
@@ -243,7 +243,15 @@ export function RescueGarage() {
                           : 'bg-yellow text-indigo'
                     }`}
                   >
-                    {equipped ? '✓ Equipped' : unlocked ? 'Equip' : `Buy · ${wall.cost} coins`}
+                    {equipped ? (
+                      '✓ Equipped'
+                    ) : unlocked ? (
+                      'Equip'
+                    ) : (
+                      <>
+                        Buy · <CoinIcon className="h-4 w-4 shrink-0" /> {wall.cost}
+                      </>
+                    )}
                   </button>
                 </li>
               )
@@ -316,7 +324,9 @@ export function RescueGarage() {
                     ) : unlocked ? (
                       'Place'
                     ) : (
-                      `Buy · ${item.cost}`
+                      <>
+                        Buy · <CoinIcon className="h-4 w-4 shrink-0" /> {item.cost}
+                      </>
                     )}
                   </button>
                 </li>
