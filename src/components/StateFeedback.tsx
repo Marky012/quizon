@@ -63,6 +63,9 @@ function defaultIcon(variant: StateFeedbackVariant): ReactNode {
   }
 }
 
+/** Shared with <ToastViewport> so toasts use the exact same icons. */
+export const stateFeedbackIcon = defaultIcon
+
 function toneClass(tone: StateAction['tone'] = 'turquoise'): string {
   switch (tone) {
     case 'yellow':

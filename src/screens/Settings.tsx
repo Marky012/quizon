@@ -4,7 +4,7 @@ import { CoinPill } from '@/components/CoinPill'
 import { CheckGlyph, VolumeOffGlyph, VolumeOnGlyph } from '@/components/LessonParts'
 import { NetworkBadge } from '@/components/NetworkBadge'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
-import { StateFeedback } from '@/components/StateFeedback'
+import { showToast } from '@/components/Toast'
 import { SyncBadge } from '@/components/SyncBadge'
 import { FEATURES, ROADMAP } from '@/constants/features'
 import { SESSION_SUMMARIES } from '@/content/sessions'
@@ -47,7 +47,6 @@ export function Settings() {
 
   const [codeInput, setCodeInput] = useState('')
   const [codeTouched, setCodeTouched] = useState(false)
-  const [savedNotice, setSavedNotice] = useState<string | null>(null)
   const [roadmapOpen, setRoadmapOpen] = useState(false)
 
   const playableCount = SESSION_SUMMARIES.filter((s) => s.playable).length
@@ -64,7 +63,12 @@ export function Settings() {
   const canSync = syncConfigured()
 
   function showSaved(msg: string) {
-    setSavedNotice(msg)
+    showToast({
+      variant: 'success',
+      title: 'Setting updated',
+      reason: msg,
+      reassurance: 'Saved on this device.',
+    })
   }
 
   function joinClass() {
@@ -145,22 +149,6 @@ export function Settings() {
             </span>
           </div>
         </section>
-
-        {/* Inline Saved Notice (State 10) */}
-        {savedNotice && (
-          <StateFeedback
-            variant="success"
-            compact
-            title="Setting updated"
-            reason={savedNotice}
-            reassurance="Saved on this device."
-            secondaryAction={{
-              label: 'Dismiss',
-              tone: 'soft',
-              onClick: () => setSavedNotice(null),
-            }}
-          />
-        )}
 
         {/* 2. Sound & Effects */}
         <section aria-label="Sound settings" className="card-cream rounded-[24px] p-4 sm:p-5">

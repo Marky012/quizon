@@ -170,7 +170,7 @@ export function Hub() {
       <main className="hub-scroll-fade mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 overflow-y-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8 lg:py-7 [&>*:first-child]:mt-auto [&>*:last-child]:mb-auto [@media(max-height:700px)]:gap-2 [@media(max-height:700px)]:py-2">
         <section
           aria-label="Your progress at a glance"
-          className="mx-auto flex w-full max-w-[600px] shrink-0 flex-col items-stretch gap-2.5 rounded-[22px] bg-indigo/80 px-3.5 py-2.5 text-cream shadow-[inset_0_1px_0_0_rgb(255_255_255/0.2),0_14px_26px_-16px_rgb(8_12_52/0.7)] ring-1 ring-white/15 backdrop-blur-md sm:flex-row sm:items-center sm:gap-3 [@media(max-height:620px)]:hidden"
+          className="mx-auto flex w-full max-w-[600px] shrink-0 flex-col items-stretch gap-2.5 rounded-[22px] bg-indigo/80 px-3.5 py-3 text-cream shadow-[inset_0_1px_0_0_rgb(255_255_255/0.2),0_14px_26px_-16px_rgb(8_12_52/0.7)] ring-1 ring-white/15 backdrop-blur-md sm:flex-row sm:items-center sm:gap-3 sm:py-2.5 [@media(max-height:620px)]:hidden"
         >
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <img
@@ -200,19 +200,19 @@ export function Hub() {
                   </span>
                 </button>
               ) : (
-                <p className="text-[13px] leading-4 text-cream/85">
+                <p className="text-[13px] leading-[1.35] text-cream/85">
                   Community Hub · Ready for your next mission?
                 </p>
               )}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0 sm:justify-end">
-            <CoinPill coins={coins} compact />
-            <span className="flex items-center gap-1 rounded-pill bg-white/12 px-2.5 py-1 text-[13px] font-extrabold ring-1 ring-inset ring-white/15">
+          <div className="grid grid-cols-3 gap-2 border-t border-white/12 pt-2.5 sm:flex sm:shrink-0 sm:items-center sm:justify-end sm:gap-1.5 sm:border-t-0 sm:pt-0">
+            <CoinPill coins={coins} compact className="w-full justify-center py-1.5 sm:w-auto sm:py-1" />
+            <span className="flex w-full items-center justify-center gap-1.5 rounded-pill bg-white/12 px-2.5 py-1.5 text-[13px] font-extrabold ring-1 ring-inset ring-white/15 tabular-nums sm:w-auto sm:gap-1 sm:py-1">
               <PawGlyph className="h-3.5 w-3.5 text-turquoise" />
               {pupsEarned}/{SKILLS.length}
             </span>
-            <span className="flex items-center gap-1 rounded-pill bg-white/12 px-2.5 py-1 text-[13px] font-extrabold ring-1 ring-inset ring-white/15">
+            <span className="flex w-full items-center justify-center gap-1.5 rounded-pill bg-white/12 px-2.5 py-1.5 text-[13px] font-extrabold ring-1 ring-inset ring-white/15 tabular-nums sm:w-auto sm:gap-1 sm:py-1">
               <StarGlyph className="h-3.5 w-3.5 text-yellow" />
               {levelsDone}/{PLAYABLE_LEVELS_COUNT}
             </span>

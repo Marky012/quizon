@@ -123,48 +123,38 @@ export function Record() {
 
   const hasAnyMissionProgress = stagesDone > 0
 
-  const pctOf = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0)
   const kpiTiles: {
     label: string
     value: string
     accent: string
-    track: string
     icon: ReactNode
-    pct: number | null
     note: string
   }[] = [
     {
       label: 'Missions Done',
       value: `${levelsDone}/${playableCount}`,
       accent: 'bg-turquoise',
-      track: 'bg-turquoise-soft',
       icon: <StarGlyph className="h-5 w-5 text-indigo" filled />,
-      pct: pctOf(levelsDone, playableCount),
       note: levelsDone === playableCount ? 'All missions done!' : 'Keep exploring',
     },
     {
       label: 'Pups Earned',
       value: `${earnedTotal}/${rows.length}`,
       accent: 'bg-lime',
-      track: 'bg-lime-soft',
       icon: <PawGlyph className="h-5 w-5 text-indigo" />,
-      pct: pctOf(earnedTotal, rows.length),
       note: earnedTotal === rows.length ? 'Full pack!' : 'More pups to find',
     },
     {
       label: 'Independent',
       value: independentRate === null ? '—' : `${independentRate}%`,
       accent: 'bg-yellow',
-      track: 'bg-yellow-soft',
       icon: <CheckGlyph className="h-5 w-5 text-indigo" />,
-      pct: independentRate,
       note: independentRate === null ? 'No answers yet' : 'Answered without hints',
     },
     {
       label: 'To Review',
       value: String(totalReview),
       accent: totalReview > 0 ? 'bg-coral' : 'bg-lime',
-      track: totalReview > 0 ? 'bg-coral-soft' : 'bg-lime-soft',
       icon:
         totalReview > 0 ? (
           <svg
@@ -183,7 +173,6 @@ export function Record() {
         ) : (
           <CheckGlyph className="h-5 w-5 text-indigo" />
         ),
-      pct: null,
       note: totalReview > 0 ? 'Practice these next' : 'All clear!',
     },
   ]
@@ -276,13 +265,10 @@ export function Record() {
               <SyncBadge />
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-semibold text-cream/90">
+            <div className="flex items-center">
               <span className="inline-flex items-center gap-1.5 rounded-pill bg-lime px-3 py-1 text-[12px] font-extrabold text-indigo">
                 <CheckGlyph className="h-3.5 w-3.5" />
                 Saved safely on this device
-              </span>
-              <span className="text-cream/80">
-                Your teacher will see this record once synced.
               </span>
             </div>
           )}
@@ -293,9 +279,8 @@ export function Record() {
           {kpiTiles.map((t) => (
             <li
               key={t.label}
-              className="card-cream relative flex flex-col gap-2 overflow-hidden rounded-[20px] px-3 pb-3 pt-4"
+              className="card-cream flex flex-col gap-2 rounded-[20px] px-3.5 py-3.5"
             >
-              <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${t.accent}`} />
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
@@ -312,26 +297,6 @@ export function Record() {
                   </p>
                 </div>
               </div>
-              {t.pct !== null ? (
-                <div
-                  role="progressbar"
-                  aria-label={`${t.label} progress`}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={t.pct}
-                  className={`h-2 w-full overflow-hidden rounded-pill ${t.track}`}
-                >
-                  <div
-                    className={`h-full rounded-pill ${t.accent} transition-[width] duration-500 motion-reduce:transition-none`}
-                    style={{ width: `${t.pct}%` }}
-                  />
-                </div>
-              ) : (
-                <div
-                  aria-hidden="true"
-                  className={`h-2 w-full rounded-pill ${totalReview === 0 ? t.accent : t.track}`}
-                />
-              )}
               <p className="text-[11px] font-bold leading-4 text-navy/65">{t.note}</p>
             </li>
           ))}

@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from
 import { ScreenFrame } from '@/components/ScreenFrame'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { OfflineBanner } from '@/components/OfflineBanner'
+import { ToastViewport } from '@/components/Toast'
 import { DevFallback } from '@/components/RouteFallback'
 import { SkyClouds } from '@/components/SkyClouds'
 import { StateFeedback } from '@/components/StateFeedback'
@@ -204,6 +205,8 @@ export function App() {
       <RouteChangeEffects />
       {/* Persistent non-blocking offline notice explaining what still works offline. */}
       <OfflineBanner />
+      {/* Floating in-game toast notifications (action responses). */}
+      <ToastViewport />
       {/* The drifting sky. Fixed and z-index -1, so it sits on the backdrop
           and behind every screen: no screen ever has to know it is there. */}
       <SkyClouds />

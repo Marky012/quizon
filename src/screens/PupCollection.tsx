@@ -7,6 +7,7 @@ import { ScreenFrame, useBack } from '@/components/ScreenFrame'
 import { Sheet } from '@/components/Sheet'
 import { Skeleton, SkeletonLines } from '@/components/Skeleton'
 import { StateFeedback } from '@/components/StateFeedback'
+import { showToast } from '@/components/Toast'
 import { SKILLS, SKILL_BY_ID } from '@/content/manifest'
 import type { Question } from '@/content/schemas'
 import { SESSION_SUMMARIES } from '@/content/sessions'
@@ -38,7 +39,6 @@ export function PupCollection() {
   const [correctCount, setCorrectCount] = useState(0)
   const [pickedIndex, setPickedIndex] = useState<number | null>(null)
   const [challengeFailedScore, setChallengeFailedScore] = useState<number | null>(null)
-  const [justActivatedName, setJustActivatedName] = useState<string | null>(null)
   const [celebrate, setCelebrate] = useState(false)
 
   const earnedCount = skillsProgress.filter((k) => k.pupEarned).length
@@ -88,7 +88,13 @@ export function PupCollection() {
         const wonSkill = SKILL_BY_ID[challengeSkillId]
         activatePup(challengeSkillId)
         play('celebrate')
-        setJustActivatedName(wonSkill?.pup.name ?? 'Your pup')
+        showToast({
+          variant: 'success',
+          title: `${wonSkill?.pup.name ?? 'Your pup'} is now an active helper!`,
+          reason: 'You passed the 3/3 skill check and unlocked this pup\'s hint badge. Tap the Pup Helper button during an activity to use up to 3 hints.',
+          reassurance: 'Saved to your rescue team on this device.',
+          action: { label: 'Use in Community Map', onClick: () => navigate('/map') },
+        })
         setCelebrate(true)
         window.setTimeout(() => setCelebrate(false), 3000)
         setChallengeSkillId(null)
@@ -135,26 +141,6 @@ export function PupCollection() {
             action={{
               label: 'Go to Community Map',
               onClick: () => navigate('/map'),
-            }}
-          />
-        )}
-
-        {justActivatedName && (
-          <StateFeedback
-            variant="success"
-            compact
-            title={`${justActivatedName} is now an active helper!`}
-            reason="You passed the 3/3 skill check and unlocked this pup's hint badge."
-            reassurance="Saved to your rescue team on this device."
-            nextStep="Tap the Pup Helper button anytime during an activity to use up to 3 hints."
-            action={{
-              label: 'Use in Community Map',
-              onClick: () => navigate('/map'),
-            }}
-            secondaryAction={{
-              label: 'Dismiss',
-              tone: 'soft',
-              onClick: () => setJustActivatedName(null),
             }}
           />
         )}
