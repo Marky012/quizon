@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { CoinIcon } from '@/components/CoinPill'
 import { ConfettiBurst } from '@/components/ConfettiBurst'
 import { CheckGlyph, PawGlyph, StarGlyph } from '@/components/LessonParts'
 import { PupAvatar } from '@/components/PupAvatar'
@@ -338,7 +339,8 @@ export function SessionActivity() {
             <p className="text-[15px] leading-6 text-cream/95">{stageData.completionMessage}</p>
 
             <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-              <span className="rounded-pill bg-yellow px-3.5 py-1.5 font-display text-[15px] font-bold text-indigo">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-yellow px-3.5 py-1.5 font-display text-[15px] font-bold text-indigo">
+                <CoinIcon className="h-4 w-4 shrink-0" />
                 +{completionResult.coinsEarned} coins
               </span>
               {answeredCount > 0 && (
