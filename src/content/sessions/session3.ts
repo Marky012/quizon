@@ -10,7 +10,7 @@ export const SESSION_3: SessionLevelData = {
   shortTopic: "Author's Purpose",
   rewardPupId: 'pipoy',
   skillId: 'purpose',
-  sceneImage: '/assets/quest/scene-reading-corner.webp',
+  sceneImage: '/assets/quest/scene-level-3.webp',
   stages: {
     discussion: {
       id: 'discussion',
@@ -26,7 +26,7 @@ export const SESSION_3: SessionLevelData = {
           id: 's3-d-brief',
           kind: 'briefing',
           title: 'Destination: Quezon Barangay Hall',
-          sceneImage: '/assets/quest/scene-reading-corner.webp',
+          sceneImage: '/assets/quest/scene-level-3.webp',
           cardoMood: 'welcome',
           cardoPrompt:
             'Welcome back, junior detective! At Quezon Barangay Hall, the community texts got mixed up. Your mission is to become a Purpose Detective: read each text, look for clues, and fill our Purpose Detective Board!',
@@ -742,7 +742,7 @@ export const SESSION_3: SessionLevelData = {
           id: 's3-h-brief',
           kind: 'briefing',
           title: 'The Hidden Purpose Investigation',
-          sceneImage: '/assets/quest/scene-reading-corner.webp',
+          sceneImage: '/assets/quest/scene-level-3.webp',
           cardoMood: 'welcome',
           cardoPrompt:
             'This is our hardest mission yet! Remember, one small word is not enough. Read each full text, unlock its main purpose, and place the strongest evidence card into the Evidence Vault!',

@@ -22,7 +22,7 @@ export const SESSION_2: SessionLevelData = {
   shortTopic: 'News Report & 5W1H',
   rewardPupId: 'tala',
   skillId: 'text-type',
-  sceneImage: '/assets/quest/scene-reading-corner.webp',
+  sceneImage: '/assets/quest/scene-level-2.webp',
   stages: {
     discussion: {
       id: 'discussion',
@@ -38,7 +38,7 @@ export const SESSION_2: SessionLevelData = {
           id: 's2-d-brief',
           kind: 'briefing',
           title: 'Destination: Simifru Banana Farm',
-          sceneImage: '/assets/quest/scene-reading-corner.webp',
+          sceneImage: '/assets/quest/scene-level-2.webp',
           cardoMood: 'welcome',
           cardoPrompt:
             'Welcome, Junior Reporters! We have a new assignment at Simifru Banana Farm! I received a news report, but its four parts are unlabeled. Let us investigate each section and build our newspaper!',
@@ -791,7 +791,7 @@ export const SESSION_2: SessionLevelData = {
           id: 's2-h-brief',
           kind: 'briefing',
           title: 'Protecting Banana Plants After Heavy Rain',
-          sceneImage: '/assets/quest/scene-reading-corner.webp',
+          sceneImage: '/assets/quest/scene-level-2.webp',
           cardoMood: 'welcome',
           cardoPrompt:
             'Junior Reporter, after a night of heavy rain some young banana plants needed extra care. Read all four sections carefully, answer the structure and 5W1H challenges, and complete the final news paragraph!',
