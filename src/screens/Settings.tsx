@@ -48,6 +48,7 @@ export function Settings() {
   const [codeInput, setCodeInput] = useState('')
   const [codeTouched, setCodeTouched] = useState(false)
   const [savedNotice, setSavedNotice] = useState<string | null>(null)
+  const [roadmapOpen, setRoadmapOpen] = useState(false)
 
   const playableCount = SESSION_SUMMARIES.filter((s) => s.playable).length
   const levelsDone = completedLevelsCount(sessionProgress, SESSION_SUMMARIES)
@@ -316,14 +317,54 @@ export function Settings() {
         )}
 
         {/* 4. Compact Roadmap Chips (What's Next / Future Updates) */}
-        <section aria-label="Upcoming updates" className="card-cream rounded-[24px] p-4 sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="font-display text-[19px] font-bold text-indigo">What&apos;s next</h2>
-            <span className="rounded-pill bg-yellow px-3 py-0.5 font-display text-[12px] font-bold text-indigo">
-              Coming soon
-            </span>
-          </div>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <section aria-label="Upcoming updates" className="card-cream rounded-[24px] p-2 sm:p-3">
+          <h2 className="m-0">
+            <button
+              type="button"
+              aria-expanded={roadmapOpen}
+              aria-controls="roadmap-panel"
+              onClick={() => {
+                play('tap')
+                setRoadmapOpen((open) => !open)
+              }}
+              className="flex min-h-[52px] w-full items-center justify-between gap-2 rounded-[18px] px-2 py-1.5 text-left transition-colors hover:bg-indigo-soft/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-turquoise/50 sm:px-3"
+            >
+              <span className="flex flex-col">
+                <span className="font-display text-[19px] font-bold text-indigo">What&apos;s next</span>
+                <span className="text-[12px] font-semibold text-navy/70">
+                  {ROADMAP.length} updates coming soon
+                </span>
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="rounded-pill bg-yellow px-3 py-0.5 font-display text-[12px] font-bold text-indigo">
+                  Coming soon
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo text-cream shadow-[0_3px_0_0_rgb(0_0_0/0.18)]"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={`h-5 w-5 transition-transform duration-300 motion-reduce:transition-none ${roadmapOpen ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </span>
+              </span>
+            </button>
+          </h2>
+          <div
+            id="roadmap-panel"
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${roadmapOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+            inert={!roadmapOpen}
+          >
+          <div className="overflow-hidden">
+          <ul className="grid grid-cols-1 gap-2 px-2 pb-2 pt-2 sm:grid-cols-2 sm:px-3">
             {ROADMAP.map((item) => (
               <li
                 key={item}
@@ -334,6 +375,8 @@ export function Settings() {
               </li>
             ))}
           </ul>
+          </div>
+          </div>
         </section>
       </div>
     </ScreenFrame>
