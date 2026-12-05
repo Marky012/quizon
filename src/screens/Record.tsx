@@ -574,8 +574,8 @@ export function Record() {
 
             {/* Review Focus Card */}
             {totalReview === 0 ? (
-              <section className="card-cream flex items-center gap-3 border-2 border-lime bg-lime-soft/60 p-4 text-indigo">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-indigo text-cream">
+              <section className="card-cream flex items-center gap-3 rounded-[24px] p-4 text-indigo sm:p-5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-lime text-indigo">
                   <CheckGlyph className="h-5 w-5" />
                 </span>
                 <p className="text-[14px] font-bold leading-5">
@@ -583,15 +583,19 @@ export function Record() {
                 </p>
               </section>
             ) : (
-              <section className="card-cream flex flex-col gap-3 border-2 border-coral/50 bg-yellow-soft/65 p-4 text-indigo">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <section className="card-cream flex flex-col gap-3 rounded-[24px] p-4 text-indigo sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 pb-2.5">
                   <div>
-                    <h2 className="font-display text-[18px] font-bold">Skills to review next</h2>
-                    <p className="text-[13px] font-semibold text-navy/80">
-                      {totalReview} item{totalReview === 1 ? '' : 's'} missed so far — practicing
-                      these skills will boost your independent rate.
+                    <h2 className="font-display text-[20px] font-bold text-indigo">
+                      Skills to review next
+                    </h2>
+                    <p className="text-[13px] font-semibold text-navy/75">
+                      Practicing these skills will boost your independent rate
                     </p>
                   </div>
+                  <span className="rounded-pill bg-coral-soft px-3 py-1 text-[12px] font-extrabold text-navy tabular-nums">
+                    {totalReview} missed
+                  </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {reviewList.map(({ skill, review }) => (
