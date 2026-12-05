@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CoinPill } from '@/components/CoinPill'
 import { CheckGlyph, LockGlyph, PawGlyph, StarGlyph } from '@/components/LessonParts'
@@ -123,30 +123,68 @@ export function Record() {
 
   const hasAnyMissionProgress = stagesDone > 0
 
-  const kpiTiles = [
+  const pctOf = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0)
+  const kpiTiles: {
+    label: string
+    value: string
+    accent: string
+    track: string
+    icon: ReactNode
+    pct: number | null
+    note: string
+  }[] = [
     {
       label: 'Missions Done',
       value: `${levelsDone}/${playableCount}`,
-      tone: 'bg-turquoise-soft',
-      icon: <StarGlyph className="h-4 w-4 text-indigo" />,
+      accent: 'bg-turquoise',
+      track: 'bg-turquoise-soft',
+      icon: <StarGlyph className="h-5 w-5 text-indigo" filled />,
+      pct: pctOf(levelsDone, playableCount),
+      note: levelsDone === playableCount ? 'All missions done!' : 'Keep exploring',
     },
     {
       label: 'Pups Earned',
       value: `${earnedTotal}/${rows.length}`,
-      tone: 'bg-lime-soft',
-      icon: <PawGlyph className="h-4 w-4 text-indigo" />,
+      accent: 'bg-lime',
+      track: 'bg-lime-soft',
+      icon: <PawGlyph className="h-5 w-5 text-indigo" />,
+      pct: pctOf(earnedTotal, rows.length),
+      note: earnedTotal === rows.length ? 'Full pack!' : 'More pups to find',
     },
     {
       label: 'Independent',
       value: independentRate === null ? '—' : `${independentRate}%`,
-      tone: 'bg-yellow-soft',
-      icon: <CheckGlyph className="h-4 w-4 text-indigo" />,
+      accent: 'bg-yellow',
+      track: 'bg-yellow-soft',
+      icon: <CheckGlyph className="h-5 w-5 text-indigo" />,
+      pct: independentRate,
+      note: independentRate === null ? 'No answers yet' : 'Answered without hints',
     },
     {
       label: 'To Review',
       value: String(totalReview),
-      tone: totalReview > 0 ? 'bg-coral-soft' : 'bg-indigo-soft',
-      icon: <StarGlyph className="h-4 w-4 text-indigo" filled={totalReview === 0} />,
+      accent: totalReview > 0 ? 'bg-coral' : 'bg-lime',
+      track: totalReview > 0 ? 'bg-coral-soft' : 'bg-lime-soft',
+      icon:
+        totalReview > 0 ? (
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5 text-indigo"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
+        ) : (
+          <CheckGlyph className="h-5 w-5 text-indigo" />
+        ),
+      pct: null,
+      note: totalReview > 0 ? 'Practice these next' : 'All clear!',
     },
   ]
 
@@ -255,15 +293,46 @@ export function Record() {
           {kpiTiles.map((t) => (
             <li
               key={t.label}
-              className={`card-cream ${t.tone} flex flex-col items-center px-3 py-3 text-center`}
+              className="card-cream relative flex flex-col gap-2 overflow-hidden rounded-[20px] px-3 pb-3 pt-4"
             >
-              <div className="flex items-center gap-1.5">
-                {t.icon}
-                <p className="font-display text-[24px] font-bold leading-7 text-indigo tabular-nums">
-                  {t.value}
-                </p>
+              <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${t.accent}`} />
+              <div className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] ${t.accent} shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.14)]`}
+                >
+                  {t.icon}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-display text-[22px] font-bold leading-6 text-indigo tabular-nums">
+                    {t.value}
+                  </p>
+                  <p className="truncate text-[12px] font-extrabold leading-4 text-navy/80">
+                    {t.label}
+                  </p>
+                </div>
               </div>
-              <p className="mt-0.5 text-[12px] font-extrabold text-navy/80">{t.label}</p>
+              {t.pct !== null ? (
+                <div
+                  role="progressbar"
+                  aria-label={`${t.label} progress`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={t.pct}
+                  className={`h-2 w-full overflow-hidden rounded-pill ${t.track}`}
+                >
+                  <div
+                    className={`h-full rounded-pill ${t.accent} transition-[width] duration-500 motion-reduce:transition-none`}
+                    style={{ width: `${t.pct}%` }}
+                  />
+                </div>
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className={`h-2 w-full rounded-pill ${totalReview === 0 ? t.accent : t.track}`}
+                />
+              )}
+              <p className="text-[11px] font-bold leading-4 text-navy/65">{t.note}</p>
             </li>
           ))}
         </ul>
