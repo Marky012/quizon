@@ -467,7 +467,7 @@ const initial: GameState = {
   pupActivated: {},
   garage: freshGarage(),
   activeSessionRuns: {},
-  liteMode: false,
+  liteMode: true,
   lastEarnedSkillId: null,
   soundEnabled: true,
   hapticsEnabled: true,
@@ -1012,7 +1012,7 @@ export const useGameStore = create<GameState & GameActions>()(
           pupActivated: rest.pupActivated ?? {},
           garage: rest.garage ?? freshGarage(),
           activeSessionRuns: rest.activeSessionRuns ?? {},
-          liteMode: Boolean(rest.liteMode),
+          liteMode: rest.liteMode ?? true,
         } as GameState
       },
       partialize: (s) => ({
