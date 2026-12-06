@@ -37,6 +37,7 @@ export function RescueGarage() {
 
   const activeWall = GARAGE_WALL_BY_ID[garage.selectedWall] ?? GARAGE_WALLS[0]!
   const pup = PUP_BY_ID[avatarId] ?? SKILLS[0]!.pup
+  const pupSpot = activeWall.pupPlacement ?? { left: '44%', bottom: '12%', width: '16%' }
 
   function showNotice(kind: 'success' | 'info', title: string, detail: string) {
     showToast(
@@ -77,39 +78,49 @@ export function RescueGarage() {
             <img
               src={activeWall.image}
               alt={activeWall.name}
-              className="h-full w-full object-contain"
+              className={
+                activeWall.furnished
+                  ? 'h-full w-full object-cover'
+                  : 'h-full w-full object-contain'
+              }
               decoding="async"
             />
 
-            {GARAGE_ITEMS.filter((item) => garage.placedItems.includes(item.id)).map(
-              (item) => (
-                <img
-                  key={item.id}
-                  src={item.image}
-                  alt={item.name}
-                  style={{
-                    left: item.placement.left,
-                    top: item.placement.top,
-                    width: item.placement.width,
-                    zIndex: item.placement.zIndex,
-                  }}
-                  className="pointer-events-none absolute h-auto object-contain drop-shadow-[0_4px_4px_rgba(26,43,76,0.2)]"
-                  decoding="async"
-                />
-              ),
-            )}
+            {!activeWall.furnished &&
+              GARAGE_ITEMS.filter((item) => garage.placedItems.includes(item.id)).map(
+                (item) => (
+                  <img
+                    key={item.id}
+                    src={item.image}
+                    alt={item.name}
+                    style={{
+                      left: item.placement.left,
+                      top: item.placement.top,
+                      width: item.placement.width,
+                      zIndex: item.placement.zIndex,
+                    }}
+                    className="pointer-events-none absolute h-auto object-contain drop-shadow-[0_4px_4px_rgba(26,43,76,0.2)]"
+                    decoding="async"
+                  />
+                ),
+              )}
 
             {/* Learner's active pup inside the garage */}
-            <div className="pointer-events-none absolute bottom-[12%] left-[44%] z-20 w-[16%]">
+            <div
+              style={{ left: pupSpot.left, bottom: pupSpot.bottom, width: pupSpot.width }}
+              className="pointer-events-none absolute z-20 drop-shadow-[0_4px_6px_rgba(26,43,76,0.22)]"
+            >
               <PupAvatar pup={pup} size={96} state="happy" plain className="h-auto w-full" />
             </div>
           </div>
           <p className="mt-2 text-center text-[13px] font-bold text-navy/80">
-            {activeWall.name} · {garage.placedItems.length} of {GARAGE_ITEMS.length} decorations placed
+            {activeWall.furnished
+              ? `${activeWall.name} · Full furnished station theme`
+              : `${activeWall.name} · ${garage.placedItems.length} of ${GARAGE_ITEMS.length} decorations placed`}
           </p>
         </section>
 
-        {garage.placedItems.length === 0 && (
+        {garage.placedItems.length === 0 && !activeWall.furnished && (
           <StateFeedback
             variant="empty"
             compact
@@ -152,7 +163,7 @@ export function RescueGarage() {
                 : 'bg-cream text-indigo ring-1 ring-navy/15'
             }`}
           >
-            Walls ({GARAGE_WALLS.length})
+            Walls & Themes ({GARAGE_WALLS.length})
           </button>
           <button
             type="button"
@@ -184,7 +195,9 @@ export function RescueGarage() {
                   <img
                     src={wall.image}
                     alt={wall.name}
-                    className="h-24 w-full rounded-[12px] bg-indigo-soft/25 object-contain p-1"
+                    className={`h-24 w-full rounded-[12px] bg-indigo-soft/25 ${
+                      wall.furnished ? 'object-cover' : 'object-contain p-1'
+                    }`}
                   />
                   <div>
                     <p className="font-display text-[16px] font-bold leading-5">{wall.name}</p>
@@ -274,14 +287,18 @@ export function RescueGarage() {
                           placed ? `Removed ${item.name}` : `Placed ${item.name}!`,
                           placed
                             ? 'Stored back in your item shelf — you can place it again anytime.'
-                            : 'Now visible inside your Rescue Garage preview!',
+                            : activeWall.furnished
+                              ? 'Saved! Switch to Cream, Blue, or Brick wall anytime to see custom decorations.'
+                              : 'Now visible inside your Rescue Garage preview!',
                         )
                       } else if (buyGarageItem(item.id, item.cost)) {
                         play('unlock')
                         showNotice(
                           'success',
                           `Unlocked and placed ${item.name}!`,
-                          `Spent ${item.cost} coins — your new decoration is up in the garage.`,
+                          activeWall.furnished
+                            ? 'Saved! Switch to Cream, Blue, or Brick wall anytime to see custom decorations.'
+                            : `Spent ${item.cost} coins — your new decoration is up in the garage.`,
                         )
                       } else {
                         play('locked')

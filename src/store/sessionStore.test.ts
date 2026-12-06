@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { GARAGE_WALLS, TOTAL_GARAGE_UPGRADES } from '@/content/garage'
 import { LEVEL_COMPLETE_BONUS_COINS } from '@/logic/sessionProgression'
 import {
   selectActivatedPups,
@@ -87,6 +88,21 @@ describe('Community Hub & Session store actions', () => {
 
     useGameStore.getState().toggleGarageItem('plant')
     expect(useGameStore.getState().garage.placedItems).toEqual([])
+
+    expect(GARAGE_WALLS.map((w) => w.id)).toEqual([
+      'cream',
+      'blue',
+      'brick',
+      'wood',
+      'mint',
+      'studio',
+    ])
+    expect(TOTAL_GARAGE_UPGRADES).toBe(11)
+
+    useGameStore.setState({ coins: 220 })
+    expect(useGameStore.getState().buyGarageWall('studio', 200)).toBe(true)
+    expect(useGameStore.getState().coins).toBe(20)
+    expect(useGameStore.getState().garage.selectedWall).toBe('studio')
   })
 
   it('resets sessionProgress, coins, pupActivated, and garage on resetGame', () => {

@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { ScreenFrame, ProgressBar, useBack } from './ScreenFrame'
 import { Skeleton, SkeletonLines, SkeletonOptions, LoadingNote } from './Skeleton'
 import { SKILLS, SKILL_BY_ID } from '@/content/manifest'
+import { TOTAL_GARAGE_UPGRADES } from '@/content/garage'
 import { SPECIES_NAME } from '@/content/schemas'
 import { getSessionSummary, SESSION_SUMMARIES } from '@/content/sessions'
 import { SessionStageIdSchema } from '@/content/sessions/types'
@@ -269,7 +270,7 @@ export function HubFallback() {
     {
       label: 'Rescue Garage',
       description: 'Spend mission coins to unlock walls and decorate your 2D station.',
-      progress: { value: garageUnlockedCount, total: 8, label: 'upgrades' },
+      progress: { value: garageUnlockedCount, total: TOTAL_GARAGE_UPGRADES, label: 'upgrades' },
     },
     {
       label: 'Mission Records',

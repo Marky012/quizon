@@ -28,7 +28,7 @@ export const SESSION_5: SessionLevelData = {
   shortTopic: 'Making Generalizations',
   rewardPupId: 'kobe',
   skillId: 'key-details',
-  sceneImage: '/assets/quest/scene-reading-corner.webp',
+  sceneImage: '/assets/quest/scene-level-5.webp',
   stages: {
     discussion: {
       id: 'discussion',
@@ -44,7 +44,7 @@ export const SESSION_5: SessionLevelData = {
           id: 's5-d1-welcome',
           kind: 'briefing',
           title: 'Destination: Semacio Store, Quezon',
-          sceneImage: '/assets/quest/scene-reading-corner.webp',
+          sceneImage: '/assets/quest/scene-level-5.webp',
           cardoMood: 'welcome',
           cardoPrompt:
             'Welcome to Semacio Store! The storekeeper needs our help organizing mixed-up shelves, replacing missing labels, and finishing her store report with one clear message.',
@@ -601,6 +601,7 @@ export const SESSION_5: SessionLevelData = {
           id: 's5-h1-intro',
           kind: 'briefing',
           title: 'The Suspicious Product Poster',
+          sceneImage: '/assets/quest/scene-level-5.webp',
           cardoMood: 'welcome',
           cardoPrompt:
             'Wait! Before the storekeeper hangs a new poster near the counter, she worries some sentences on it might mislead customers. Let us fact-check it with real store records!',

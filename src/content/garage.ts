@@ -12,6 +12,14 @@ export interface GarageWall {
   cost: number
   image: string
   swatch: string
+  /** True when the backdrop is a full furnished room theme rather than an empty cutaway wall. */
+  furnished?: boolean
+  /** Custom pup anchor inside the 16:10 preview frame. */
+  pupPlacement?: {
+    left: string
+    bottom: string
+    width: string
+  }
 }
 
 export interface GarageItem {
@@ -53,6 +61,36 @@ export const GARAGE_WALLS: readonly GarageWall[] = [
     cost: 100,
     image: '/assets/quest/garage-wall-brick.webp',
     swatch: '#E06D3B',
+  },
+  {
+    id: 'wood',
+    name: 'Honey-Wood Workshop',
+    description: 'Warm timber rescue workshop stocked with tools, shelves, and sunny twin windows.',
+    cost: 130,
+    image: '/assets/quest/garage-wall-wood.webp',
+    swatch: '#E58E35',
+    furnished: true,
+    pupPlacement: { left: '43%', bottom: '7%', width: '16%' },
+  },
+  {
+    id: 'mint',
+    name: 'Mint Wainscot Workshop',
+    description: 'Fresh seafoam-mint wainscoting with a bright garden window and tidy gear racks.',
+    cost: 150,
+    image: '/assets/quest/garage-wall-mint.webp',
+    swatch: '#2BB5A0',
+    furnished: true,
+    pupPlacement: { left: '43%', bottom: '7%', width: '16%' },
+  },
+  {
+    id: 'studio',
+    name: 'Junior Reporter Studio',
+    description: 'Broadcast newsdesk with a mission corkboard, camera tripod, and golden star trophy.',
+    cost: 200,
+    image: '/assets/quest/garage-wall-studio.webp',
+    swatch: '#3B7DDD',
+    furnished: true,
+    pupPlacement: { left: '42%', bottom: '36%', width: '15%' },
   },
 ] as const
 
@@ -116,3 +154,6 @@ export const GARAGE_ITEM_BY_ID = Object.fromEntries(GARAGE_ITEMS.map((i) => [i.i
   string,
   GarageItem
 >
+
+export const TOTAL_GARAGE_UPGRADES =
+  GARAGE_ITEMS.length + GARAGE_WALLS.filter((w) => w.cost > 0).length

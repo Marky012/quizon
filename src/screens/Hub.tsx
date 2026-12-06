@@ -8,6 +8,7 @@ import { StageArt } from '@/components/StageArt'
 import { StageCarousel, type CarouselCard } from '@/components/StageCarousel'
 import { PawGlyph, StarGlyph } from '@/components/LessonParts'
 import { SKILLS } from '@/content/manifest'
+import { TOTAL_GARAGE_UPGRADES } from '@/content/garage'
 import { SESSION_SUMMARIES } from '@/content/sessions'
 import { completedLevelsCount } from '@/logic/sessionProgression'
 import { play, buzz } from '@/lib/audio'
@@ -98,10 +99,10 @@ export function Hub() {
       locked: false,
       accent: 'var(--color-violet)',
       cta: 'Customize',
-      done: garageUnlockedCount >= 8,
+      done: garageUnlockedCount >= TOTAL_GARAGE_UPGRADES,
       progress: {
         value: garageUnlockedCount,
-        total: 8,
+        total: TOTAL_GARAGE_UPGRADES,
         label: `upgrades · ${coins} coins`,
       },
     },

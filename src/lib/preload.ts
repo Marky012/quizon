@@ -105,6 +105,7 @@ const ART: readonly string[] = [
   '/assets/quest/scene-level-2.webp',
   '/assets/quest/scene-level-3.webp',
   '/assets/quest/scene-level-4.webp',
+  '/assets/quest/scene-level-5.webp',
   '/assets/quest/scene-reading-corner.webp',
   '/assets/quest/clue-discovered.webp',
   '/assets/quest/level-complete-frame.webp',
