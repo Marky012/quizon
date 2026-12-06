@@ -61,7 +61,7 @@ export const SESSION_SUMMARIES: readonly SessionSummary[] = [
     competencyTitle: 'Making Generalizations from Informational Texts',
     rewardPupId: 'kobe',
     skillId: 'key-details',
-    sceneImage: '/assets/quest/scene-reading-corner.webp',
+    sceneImage: '/assets/quest/scene-level-5.webp',
     mapPos: { x: 82.0, y: 48.8 },
     playable: true,
   },

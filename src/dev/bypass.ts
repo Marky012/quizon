@@ -428,7 +428,7 @@ export const DEV_PRESETS: DevPreset[] = [
         sessionProgress,
         pupActivated,
         garage: {
-          unlockedWalls: ['cream', 'blue', 'brick'],
+          unlockedWalls: ['cream', 'blue', 'brick', 'wood', 'mint', 'studio'],
           selectedWall: 'blue',
           unlockedItems: ['plant', 'box', 'pennant', 'mat'],
           placedItems: ['plant', 'box', 'pennant', 'mat'],
