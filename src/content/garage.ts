@@ -22,6 +22,13 @@ export interface GarageWall {
   }
 }
 
+export interface GaragePlacement {
+  left: string
+  top: string
+  width: string
+  zIndex: number
+}
+
 export interface GarageItem {
   id: string
   name: string
@@ -29,12 +36,9 @@ export interface GarageItem {
   cost: number
   image: string
   /** Percentage anchor inside the 16:10 garage preview frame. */
-  placement: {
-    left: string
-    top: string
-    width: string
-    zIndex: number
-  }
+  placement: GaragePlacement
+  /** Optional wall-specific placement overrides so items sit naturally on every theme. */
+  wallPlacements?: Partial<Record<string, GaragePlacement>>
 }
 
 export const GARAGE_WALLS: readonly GarageWall[] = [
@@ -102,6 +106,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 30,
     image: '/assets/quest/garage-item-plant.webp',
     placement: { left: '24%', top: '49%', width: '16%', zIndex: 12 },
+    wallPlacements: {
+      wood: { left: '31%', top: '56%', width: '13%', zIndex: 12 },
+      mint: { left: '30%', top: '55%', width: '13%', zIndex: 12 },
+      studio: { left: '84%', top: '55%', width: '14%', zIndex: 13 },
+    },
   },
   {
     id: 'box',
@@ -110,6 +119,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 40,
     image: '/assets/quest/garage-item-box.webp',
     placement: { left: '12%', top: '60%', width: '17%', zIndex: 13 },
+    wallPlacements: {
+      wood: { left: '21%', top: '69%', width: '15%', zIndex: 13 },
+      mint: { left: '22%', top: '68%', width: '15%', zIndex: 13 },
+      studio: { left: '4%', top: '69%', width: '15%', zIndex: 13 },
+    },
   },
   {
     id: 'pennant',
@@ -118,6 +132,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 40,
     image: '/assets/quest/garage-item-pennant.webp',
     placement: { left: '43%', top: '41%', width: '13%', zIndex: 11 },
+    wallPlacements: {
+      wood: { left: '39%', top: '20%', width: '12%', zIndex: 11 },
+      mint: { left: '63%', top: '23%', width: '12%', zIndex: 11 },
+      studio: { left: '21%', top: '20%', width: '12%', zIndex: 11 },
+    },
   },
   {
     id: 'lamp',
@@ -126,6 +145,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 50,
     image: '/assets/quest/garage-item-lamp.webp',
     placement: { left: '44%', top: '12%', width: '13%', zIndex: 14 },
+    wallPlacements: {
+      wood: { left: '43.5%', top: '3%', width: '13%', zIndex: 14 },
+      mint: { left: '43.5%', top: '2%', width: '13%', zIndex: 14 },
+      studio: { left: '44%', top: '2%', width: '12%', zIndex: 14 },
+    },
   },
   {
     id: 'shelf',
@@ -134,6 +158,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 60,
     image: '/assets/quest/garage-item-shelf.webp',
     placement: { left: '63%', top: '50%', width: '21%', zIndex: 11 },
+    wallPlacements: {
+      wood: { left: '66%', top: '33%', width: '19%', zIndex: 12 },
+      mint: { left: '66%', top: '44%', width: '18%', zIndex: 11 },
+      studio: { left: '67%', top: '18%', width: '18%', zIndex: 11 },
+    },
   },
   {
     id: 'mat',
@@ -142,6 +171,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 45,
     image: '/assets/quest/garage-item-mat.webp',
     placement: { left: '34%', top: '76%', width: '32%', zIndex: 10 },
+    wallPlacements: {
+      wood: { left: '35%', top: '80%', width: '30%', zIndex: 10 },
+      mint: { left: '35%', top: '80%', width: '30%', zIndex: 10 },
+      studio: { left: '35%', top: '88%', width: '30%', zIndex: 10 },
+    },
   },
   {
     id: 'board',
@@ -150,6 +184,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 55,
     image: '/assets/quest/garage-item-board.webp',
     placement: { left: '38%', top: '34%', width: '24%', zIndex: 11 },
+    wallPlacements: {
+      wood: { left: '39%', top: '31%', width: '22%', zIndex: 12 },
+      mint: { left: '38%', top: '47%', width: '23%', zIndex: 11 },
+      studio: { left: '37%', top: '18%', width: '25%', zIndex: 11 },
+    },
   },
   {
     id: 'bunting',
@@ -158,6 +197,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 45,
     image: '/assets/quest/garage-item-bunting.webp',
     placement: { left: '26%', top: '18%', width: '48%', zIndex: 12 },
+    wallPlacements: {
+      wood: { left: '26%', top: '14%', width: '48%', zIndex: 12 },
+      mint: { left: '26%', top: '13%', width: '48%', zIndex: 12 },
+      studio: { left: '26%', top: '6%', width: '48%', zIndex: 12 },
+    },
   },
   {
     id: 'trophy',
@@ -166,6 +210,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 65,
     image: '/assets/quest/garage-item-trophy.webp',
     placement: { left: '72%', top: '56%', width: '15%', zIndex: 13 },
+    wallPlacements: {
+      wood: { left: '64%', top: '63%', width: '13%', zIndex: 14 },
+      mint: { left: '65%', top: '62%', width: '13%', zIndex: 14 },
+      studio: { left: '28%', top: '46%', width: '12%', zIndex: 15 },
+    },
   },
   {
     id: 'camera',
@@ -174,6 +223,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 70,
     image: '/assets/quest/garage-item-camera.webp',
     placement: { left: '16%', top: '44%', width: '15%', zIndex: 13 },
+    wallPlacements: {
+      wood: { left: '25%', top: '47%', width: '13%', zIndex: 14 },
+      mint: { left: '24%', top: '46%', width: '13%', zIndex: 14 },
+      studio: { left: '12%', top: '39%', width: '14%', zIndex: 14 },
+    },
   },
   {
     id: 'spotlight',
@@ -182,6 +236,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 60,
     image: '/assets/quest/garage-item-spotlight.webp',
     placement: { left: '77%', top: '44%', width: '15%', zIndex: 13 },
+    wallPlacements: {
+      wood: { left: '75%', top: '47%', width: '13%', zIndex: 14 },
+      mint: { left: '71%', top: '46%', width: '13%', zIndex: 14 },
+      studio: { left: '81%', top: '42%', width: '14%', zIndex: 14 },
+    },
   },
   {
     id: 'desk',
@@ -190,6 +249,11 @@ export const GARAGE_ITEMS: readonly GarageItem[] = [
     cost: 80,
     image: '/assets/quest/garage-item-desk.webp',
     placement: { left: '53%', top: '55%', width: '28%', zIndex: 12 },
+    wallPlacements: {
+      wood: { left: '56%', top: '61%', width: '25%', zIndex: 12 },
+      mint: { left: '56%', top: '60%', width: '25%', zIndex: 12 },
+      studio: { left: '56%', top: '66%', width: '26%', zIndex: 12 },
+    },
   },
 ] as const
 
