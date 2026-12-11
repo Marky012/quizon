@@ -49,6 +49,16 @@ const StepBase = {
   title: z.string().optional(),
   passageTitle: z.string().optional(),
   passage: z.string().optional(),
+  clueImage: z.string().optional(),
+  clueImageAlt: z.string().optional(),
+  clueGallery: z
+    .array(
+      z.object({
+        image: z.string().min(1),
+        label: z.string().min(1),
+      }),
+    )
+    .optional(),
   cardoPrompt: z.string().optional(),
   cardoMood: CardoMoodSchema.optional(),
 }
@@ -194,6 +204,7 @@ export const MatchSlotsStepSchema = z.object({
         id: z.string().min(1),
         label: z.string().min(1),
         prompt: z.string().optional(),
+        iconImage: z.string().optional(),
         correctChoiceId: z.string().min(1),
       }),
     )
@@ -319,6 +330,7 @@ export interface SessionSummary {
   rewardPupId: string
   skillId: string
   sceneImage: string
+  badgeImage?: string
   mapPos: { x: number; y: number }
   playable: boolean
 }

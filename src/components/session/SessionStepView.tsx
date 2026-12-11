@@ -145,6 +145,41 @@ export function SessionStepView({
         </div>
       )}
 
+      {/* Optional Clue Illustration or Gallery */}
+      {step.clueImage && (
+        <figure className="mx-auto flex w-full max-w-[240px] flex-col items-center overflow-hidden rounded-[20px] border-2 border-indigo/15 bg-cream p-2 shadow-[0_12px_22px_-16px_rgb(26_35_126/0.5)]">
+          <img
+            src={step.clueImage}
+            alt={step.clueImageAlt ?? ''}
+            aria-hidden={step.clueImageAlt ? undefined : true}
+            className="max-h-44 w-full rounded-[14px] object-contain"
+            decoding="async"
+          />
+        </figure>
+      )}
+
+      {step.clueGallery && step.clueGallery.length > 0 && (
+        <div className="grid grid-cols-3 gap-2">
+          {step.clueGallery.map((entry) => (
+            <div
+              key={entry.label}
+              className="card-cream flex flex-col items-center gap-1.5 rounded-[18px] p-2.5 text-center"
+            >
+              <img
+                src={entry.image}
+                alt=""
+                aria-hidden="true"
+                className="h-16 w-16 object-contain sm:h-20 sm:w-20"
+                decoding="async"
+              />
+              <span className="text-[11px] font-extrabold leading-3.5 text-indigo sm:text-[12px]">
+                {entry.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Optional Reading Passage */}
       {step.passage && (
         <section className="card-cream p-4">
@@ -1236,21 +1271,34 @@ function MatchSlotsBody({
                         : 'border-navy/15 bg-cream text-indigo'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-pill bg-indigo px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-cream">
-                      {slot.label}
-                    </span>
-                    {!resolved && isTarget && (
-                      <span className="text-[11px] font-extrabold text-navy/70">
-                        Active slot
-                      </span>
+                  <div className="flex items-start gap-2.5">
+                    {slot.iconImage && (
+                      <img
+                        src={slot.iconImage}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-12 w-12 shrink-0 rounded-[12px] bg-white/80 p-1 object-contain"
+                        decoding="async"
+                      />
                     )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-pill bg-indigo px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-cream">
+                          {slot.label}
+                        </span>
+                        {!resolved && isTarget && (
+                          <span className="text-[11px] font-extrabold text-navy/70">
+                            Active slot
+                          </span>
+                        )}
+                      </div>
+                      {slot.prompt && (
+                        <span className="mt-1 block text-[14px] font-semibold leading-5 text-navy">
+                          {slot.prompt}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  {slot.prompt && (
-                    <span className="text-[14px] font-semibold leading-5 text-navy">
-                      {slot.prompt}
-                    </span>
-                  )}
                   <span
                     className={`mt-1 rounded-[12px] px-2.5 py-1.5 text-[14px] font-bold ${
                       choice
