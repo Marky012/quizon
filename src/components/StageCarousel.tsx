@@ -123,7 +123,9 @@ export function StageCarousel({
     if (!track) return
     const el = track.querySelectorAll<HTMLElement>('[data-card]')[index]
     if (!el) return
-    track.scrollTo({ left: el.offsetLeft - (track.clientWidth - el.offsetWidth) / 2 })
+    if (typeof track.scrollTo === 'function') {
+      track.scrollTo({ left: el.offsetLeft - (track.clientWidth - el.offsetWidth) / 2 })
+    }
   }, [])
 
   useEffect(() => {
@@ -154,8 +156,38 @@ export function StageCarousel({
     }
   }
 
+  const activeCard = cards[active] ?? cards[0]
+
   return (
     <div className="relative">
+      {activeCard && (
+        <div
+          aria-hidden="true"
+          data-mobile-stage-label
+          className="mb-2 flex min-h-8 items-center justify-center lg:hidden"
+        >
+          <span
+            key={activeCard.id}
+            style={reduced ? undefined : { animation: 'var(--animate-pup-name)' }}
+            className="flex items-center justify-center gap-1.5"
+          >
+            <span
+              className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo font-display text-[13px] leading-none text-cream shadow-[0_2px_0_0_rgb(26_43_76/0.3)] ring-2"
+              style={
+                {
+                  '--tw-ring-color': activeCard.accent ?? 'var(--color-turquoise)',
+                } as CSSProperties
+              }
+            >
+              {active + 1}
+            </span>
+            <span className="rounded-pill bg-cream/95 px-3.5 py-0.5 font-display text-[17px] leading-6 text-indigo shadow-[0_2px_0_0_rgb(26_43_76/0.18)]">
+              {activeCard.label}
+            </span>
+          </span>
+        </div>
+      )}
+
       {/* --card-w IS THE ONLY PLACE THE CARD WIDTH IS WRITTEN. It used to be
           spelled twice - `w-[74vw] max-w-[280px]` on the card and the same
           expression inside the spacer's calc() - which meant changing the
@@ -273,7 +305,7 @@ export function StageCarousel({
                  sky made their blurbs hard to read and made the row look
                  half-loaded. lg:scale-100 must come after scale-[0.82] in the
                  cascade - Tailwind emits media variants last, so it does. */
-              className="shrink-0 snap-center opacity-55 scale-[0.84] saturate-75 transition-[transform,opacity,filter] duration-300 ease-out data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:saturate-100 data-[active=true]:drop-shadow-[0_18px_22px_rgba(26,35,126,0.35)] lg:scale-100 lg:opacity-100 lg:saturate-100"
+              className="shrink-0 snap-center opacity-55 scale-[0.84] saturate-75 transition-[transform,opacity,filter] duration-300 ease-out data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:saturate-100 data-[active=true]:drop-shadow-[0_18px_22px_rgba(26,35,126,0.35)] lg:opacity-60 lg:scale-[0.95] lg:saturate-[0.85] lg:data-[active=true]:scale-100 lg:data-[active=true]:opacity-100 lg:data-[active=true]:saturate-100"
               style={{ width: 'var(--card-w)' }}
             >
               {/* THE LABEL SITS ON TOP OF THE CARD, NOT INSIDE IT. It is a
@@ -288,14 +320,27 @@ export function StageCarousel({
                   The BUTTON NO LONGER HAS A VISIBLE NAME, so it needs
                   aria-label. Without it the control announces only "button" to a
                   screen reader, which on a three-card carousel is useless. */}
-              <span className="mb-2 flex items-center justify-center gap-1.5">
+              <span
+                aria-hidden="true"
+                data-card-label
+                data-visible={isActive ? 'true' : undefined}
+                className={`mb-2 hidden min-h-8 items-center justify-center gap-1.5 transition-[opacity,transform] duration-250 ease-out motion-reduce:transition-none lg:flex ${
+                  isActive
+                    ? 'translate-y-0 scale-100 opacity-100'
+                    : 'pointer-events-none translate-y-2 scale-95 opacity-0'
+                }`}
+              >
                 <span
-                  aria-hidden="true"
-                  className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo font-display text-[13px] leading-none text-cream shadow-[0_2px_0_0_rgb(26_43_76/0.3)]"
+                  className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo font-display text-[13px] leading-none text-cream shadow-[0_2px_0_0_rgb(26_43_76/0.3)] ring-2"
+                  style={
+                    {
+                      '--tw-ring-color': card.accent ?? 'var(--color-turquoise)',
+                    } as CSSProperties
+                  }
                 >
                   {i + 1}
                 </span>
-                <span className="rounded-pill bg-cream/90 px-3 py-0.5 font-display text-[17px] leading-6 text-indigo shadow-[0_2px_0_0_rgb(26_43_76/0.18)]">
+                <span className="rounded-pill bg-cream/95 px-3.5 py-0.5 font-display text-[17px] leading-6 text-indigo shadow-[0_2px_0_0_rgb(26_43_76/0.18)]">
                   {card.label}
                 </span>
               </span>
@@ -303,8 +348,21 @@ export function StageCarousel({
               <button
                 type="button"
                 onClick={() => onOpen(card)}
-                onPointerEnter={() => onIntent?.(card)}
-                onFocus={() => onIntent?.(card)}
+                onPointerEnter={() => {
+                  const track = trackRef.current
+                  if (!track || track.scrollWidth <= track.clientWidth) {
+                    setActive((current) => (current === i ? current : i))
+                  }
+                  onIntent?.(card)
+                }}
+                onFocus={() => {
+                  setActive((current) => (current === i ? current : i))
+                  const track = trackRef.current
+                  if (track && track.scrollWidth > track.clientWidth) {
+                    centreIndex(i)
+                  }
+                  onIntent?.(card)
+                }}
                 aria-disabled={card.locked}
                 aria-current={isActive ? 'true' : undefined}
                 aria-label={accessibleName}
