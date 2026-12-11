@@ -171,30 +171,59 @@ export function CommunityMap() {
                             : 'border-navy/40 bg-cream/95 text-navy/75 shadow-[0_3px_0_0_rgb(26_43_76/0.2)]'
                     }`}
                   >
-                    {/* Top gloss sheen */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-1 left-2 right-2 h-2 rounded-full bg-white/45"
-                    />
-
-                    {done ? (
-                      <CheckGlyph className="relative h-5 w-5" />
-                    ) : unlocked ? (
-                      <span className="relative">{summary.id}</span>
+                    {summary.badgeImage ? (
+                      <>
+                        <img
+                          src={summary.badgeImage}
+                          alt=""
+                          aria-hidden="true"
+                          className={`h-full w-full rounded-full object-cover ${
+                            !unlocked ? 'grayscale opacity-55' : ''
+                          }`}
+                          decoding="async"
+                        />
+                        {!unlocked && (
+                          <LockGlyph className="absolute h-4 w-4 text-indigo drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
+                        )}
+                        {done && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute -bottom-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full border-2 border-indigo bg-lime text-indigo"
+                          >
+                            <CheckGlyph className="h-2.5 w-2.5" />
+                          </span>
+                        )}
+                      </>
                     ) : (
-                      <LockGlyph className="relative h-4 w-4" />
+                      <>
+                        {/* Top gloss sheen */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-1 left-2 right-2 h-2 rounded-full bg-white/45"
+                        />
+
+                        {done ? (
+                          <CheckGlyph className="relative h-5 w-5" />
+                        ) : unlocked ? (
+                          <span className="relative">{summary.id}</span>
+                        ) : (
+                          <LockGlyph className="relative h-4 w-4" />
+                        )}
+                      </>
                     )}
 
-                    {/* Number corner chip on completed/locked pins so level order stays readable */}
-                    {(done || !unlocked) && (
+                    {/* Number corner chip on badge, completed, and locked pins so level order stays readable */}
+                    {(summary.badgeImage || done || !unlocked) && (
                       <span
                         aria-hidden="true"
                         className={`absolute -top-1 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full border-2 px-1 font-display text-[10px] font-extrabold leading-none ${
                           done
-                            ? 'border-indigo bg-yellow text-indigo'
-                            : summary.playable
-                              ? 'border-indigo/65 bg-yellow-soft text-indigo'
-                              : 'border-navy/40 bg-cream text-navy/75'
+                            ? 'border-indigo bg-lime text-indigo'
+                            : unlocked
+                              ? 'border-indigo bg-yellow text-indigo'
+                              : summary.playable
+                                ? 'border-indigo/65 bg-yellow-soft text-indigo'
+                                : 'border-navy/40 bg-cream text-navy/75'
                         }`}
                       >
                         {summary.id}
@@ -344,23 +373,56 @@ export function CommunityMap() {
                       unlocked ? 'stage-card text-cream' : 'stage-card-locked text-navy'
                     }`}
                   >
-                    <span
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] font-display text-[20px] font-extrabold ${
-                        done
-                          ? 'bg-lime text-indigo'
-                          : unlocked
-                            ? 'bg-yellow text-indigo'
-                            : 'bg-navy/15 text-navy/70'
-                      }`}
-                    >
-                      {done ? (
-                        <CheckGlyph className="h-6 w-6" />
-                      ) : unlocked ? (
-                        summary.id
-                      ) : (
-                        <LockGlyph className="h-5 w-5" />
-                      )}
-                    </span>
+                    {summary.badgeImage ? (
+                      <span className="relative flex h-12 w-12 shrink-0 items-center justify-center">
+                        <img
+                          src={summary.badgeImage}
+                          alt=""
+                          aria-hidden="true"
+                          className={`h-12 w-12 rounded-full border-2 object-cover ${
+                            done
+                              ? 'border-lime'
+                              : unlocked
+                                ? 'border-yellow'
+                                : 'border-navy/25 grayscale opacity-60'
+                          }`}
+                          decoding="async"
+                        />
+                        {!unlocked && (
+                          <LockGlyph className="absolute h-4 w-4 text-indigo drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
+                        )}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 px-1 font-display text-[10px] font-extrabold leading-none ${
+                            done
+                              ? 'border-indigo bg-lime text-indigo'
+                              : unlocked
+                                ? 'border-indigo bg-yellow text-indigo'
+                                : 'border-navy/35 bg-cream text-navy/75'
+                          }`}
+                        >
+                          {done ? <CheckGlyph className="h-3 w-3" /> : summary.id}
+                        </span>
+                      </span>
+                    ) : (
+                      <span
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] font-display text-[20px] font-extrabold ${
+                          done
+                            ? 'bg-lime text-indigo'
+                            : unlocked
+                              ? 'bg-yellow text-indigo'
+                              : 'bg-navy/15 text-navy/70'
+                        }`}
+                      >
+                        {done ? (
+                          <CheckGlyph className="h-6 w-6" />
+                        ) : unlocked ? (
+                          summary.id
+                        ) : (
+                          <LockGlyph className="h-5 w-5" />
+                        )}
+                      </span>
+                    )}
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">

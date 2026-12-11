@@ -55,6 +55,8 @@ export const SESSION_5: SessionLevelData = {
           id: 's5-d2-common',
           kind: 'single-choice',
           title: 'Mission 1: Organize the Shelf',
+          clueImage: '/assets/quest/store-food.webp',
+          clueImageAlt: 'Food products including a sack of rice, canned food, milk, and snacks.',
           mode: 'guided',
           cardoMood: 'explain',
           cardoPrompt:
@@ -84,6 +86,8 @@ export const SESSION_5: SessionLevelData = {
           id: 's5-d3-main-idea',
           kind: 'single-choice',
           title: 'Find the Main Message',
+          clueImage: '/assets/quest/store-food.webp',
+          clueImageAlt: 'Food products including a sack of rice, canned food, milk, and snacks.',
           mode: 'guided',
           cardoMood: 'explain',
           cardoPrompt:
@@ -121,6 +125,9 @@ export const SESSION_5: SessionLevelData = {
           id: 's5-d4-supporting',
           kind: 'multi-select',
           title: 'Mission 2: Collect the Product Clues',
+          clueImage: '/assets/quest/store-school.webp',
+          clueImageAlt:
+            'School supplies including a backpack, notebooks, pencils, and a ruler.',
           mode: 'guided',
           cardoMood: 'explain',
           cardoPrompt:
@@ -175,6 +182,11 @@ export const SESSION_5: SessionLevelData = {
           id: 's5-d6-bigger-msg',
           kind: 'single-choice',
           title: 'Mission 3: Discover the Bigger Message',
+          clueGallery: [
+            { image: '/assets/quest/store-food.webp', label: 'Food Products' },
+            { image: '/assets/quest/store-school.webp', label: 'School Supplies' },
+            { image: '/assets/quest/store-cleaning.webp', label: 'Cleaning Products' },
+          ],
           mode: 'guided',
           cardoMood: 'explain',
           cardoPrompt:
@@ -387,6 +399,8 @@ export const SESSION_5: SessionLevelData = {
           id: 's5-e2-main-idea',
           kind: 'single-choice',
           title: "Challenge 1: Find the List's Main Idea",
+          clueImage: '/assets/quest/store-food.webp',
+          clueImageAlt: 'Food products including a sack of rice, canned food, milk, and snacks.',
           mode: 'graded',
           cardoMood: 'explain',
           cardoPrompt:
@@ -513,18 +527,21 @@ export const SESSION_5: SessionLevelData = {
               id: 'bag-a',
               label: 'Order Bag A',
               prompt: 'Detergent powder and laundry soap',
+              iconImage: '/assets/quest/store-cleaning.webp',
               correctChoiceId: 'rosa',
             },
             {
               id: 'bag-b',
               label: 'Order Bag B',
               prompt: 'Notebook and pen',
+              iconImage: '/assets/quest/store-school.webp',
               correctChoiceId: 'ben',
             },
             {
               id: 'bag-c',
               label: 'Order Bag C',
               prompt: 'Canned sardines and instant noodles',
+              iconImage: '/assets/quest/store-food.webp',
               correctChoiceId: 'lito',
             },
           ],
@@ -612,6 +629,11 @@ export const SESSION_5: SessionLevelData = {
           id: 's5-h2-main-idea',
           kind: 'single-choice',
           title: 'Challenge 1: Investigate the Product Records',
+          clueGallery: [
+            { image: '/assets/quest/store-food.webp', label: 'Food Products' },
+            { image: '/assets/quest/store-school.webp', label: 'School Supplies' },
+            { image: '/assets/quest/store-cleaning.webp', label: 'Cleaning Products' },
+          ],
           mode: 'graded',
           cardoMood: 'explain',
           cardoPrompt:

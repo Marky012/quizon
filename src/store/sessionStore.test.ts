@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { GARAGE_WALLS, TOTAL_GARAGE_UPGRADES } from '@/content/garage'
+import { GARAGE_ITEMS, GARAGE_WALLS, TOTAL_GARAGE_UPGRADES } from '@/content/garage'
 import { LEVEL_COMPLETE_BONUS_COINS } from '@/logic/sessionProgression'
 import {
   selectActivatedPups,
@@ -97,7 +97,8 @@ describe('Community Hub & Session store actions', () => {
       'mint',
       'studio',
     ])
-    expect(TOTAL_GARAGE_UPGRADES).toBe(11)
+    expect(GARAGE_ITEMS).toHaveLength(12)
+    expect(TOTAL_GARAGE_UPGRADES).toBe(17)
 
     useGameStore.setState({ coins: 220 })
     expect(useGameStore.getState().buyGarageWall('studio', 200)).toBe(true)
