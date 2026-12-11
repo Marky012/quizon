@@ -274,13 +274,20 @@ export function PupCollection() {
           </div>
         ) : activeChallengeSkill && challengeFailedScore !== null ? (
           <div className="flex flex-col gap-4">
-            <div className="rounded-[18px] border-2 border-yellow bg-yellow-soft p-4 text-indigo">
-              <p className="font-display text-[18px] font-bold">Almost there!</p>
-              <p className="mt-1 text-[15px] leading-6">
-                You got {challengeFailedScore}/{challengeItems.length}! Get{' '}
-                {challengeItems.length}/{challengeItems.length} to activate{' '}
-                {activeChallengeSkill.pup.name}&apos;s helper skill.
-              </p>
+            <div className="flex items-center gap-3.5 rounded-[20px] border-2 border-yellow bg-yellow-soft/85 p-4 text-indigo">
+              <PupAvatar pup={activeChallengeSkill.pup} size={76} state="idle" plain className="shrink-0" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-display text-[18px] font-bold">Almost there!</p>
+                  <span className="rounded-pill bg-yellow px-2.5 py-0.5 text-[12px] font-extrabold text-indigo tabular-nums">
+                    {challengeFailedScore}/{challengeItems.length}
+                  </span>
+                </div>
+                <p className="mt-1 text-[14px] font-semibold leading-5 text-navy">
+                  Get {challengeItems.length}/{challengeItems.length} to activate{' '}
+                  {activeChallengeSkill.pup.name}&apos;s helper skill.
+                </p>
+              </div>
             </div>
             <div className="flex flex-col gap-2">
               <button
@@ -306,8 +313,37 @@ export function PupCollection() {
           </div>
         ) : activeChallengeSkill && currentQuestion && (
           <div className="flex flex-col gap-3">
+            {/* Compact Pup Check Header + 3-Segment Tracker */}
+            <div className="flex flex-col gap-2 rounded-[16px] bg-indigo-soft/35 p-3">
+              <div className="flex items-center gap-2.5">
+                <PupAvatar pup={activeChallengeSkill.pup} size={40} state="happy" plain className="shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-display text-[15px] font-bold leading-5 text-indigo">
+                    {activeChallengeSkill.pup.name} · {activeChallengeSkill.name}
+                  </p>
+                  <p className="text-[12px] font-bold text-navy/70">
+                    Question {itemIndex + 1} of {challengeItems.length}
+                  </p>
+                </div>
+              </div>
+              <div className="flex w-full gap-1.5" aria-hidden="true">
+                {challengeItems.map((_, i) => (
+                  <span
+                    key={i}
+                    className={`h-2 flex-1 rounded-full ${
+                      i < itemIndex
+                        ? 'bg-lime'
+                        : i === itemIndex
+                          ? 'bg-turquoise'
+                          : 'bg-indigo/15'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+
             {currentPassage && (
-              <div className="rounded-[16px] bg-yellow-soft/65 p-3 text-[14px] leading-5 text-indigo">
+              <div className="rounded-[16px] border border-indigo/10 bg-yellow-soft/65 p-3 text-[14px] leading-5 text-indigo">
                 <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-navy/75">
                   {currentPassage.title}
                 </p>
@@ -315,22 +351,25 @@ export function PupCollection() {
               </div>
             )}
 
-            <p className="font-display text-[17px] font-bold leading-6 text-indigo">
-              {currentQuestion.prompt}
-            </p>
+            <div className="rounded-[18px] border border-indigo/10 bg-indigo-soft/25 p-3.5">
+              <p className="font-display text-[17px] font-bold leading-6 text-indigo">
+                {currentQuestion.prompt}
+              </p>
+            </div>
 
             <div className="flex flex-col gap-2">
               {currentQuestion.options.map((opt, idx) => {
                 const answered = pickedIndex !== null
                 const isRight = idx === currentQuestion.correctIndex
                 const isPicked = idx === pickedIndex
+                const letter = ['A', 'B', 'C', 'D'][idx] ?? '?'
                 return (
                   <button
                     key={idx}
                     type="button"
                     disabled={answered}
                     onClick={() => pickOption(idx)}
-                    className={`option-btn flex w-full items-center gap-3 px-4 py-3 text-indigo ${
+                    className={`option-btn flex w-full items-center gap-3 rounded-[18px] px-4 py-3 text-indigo ${
                       answered && isRight
                         ? 'option-correct'
                         : answered && isPicked && !isRight
@@ -338,9 +377,25 @@ export function PupCollection() {
                           : 'option-idle'
                     }`}
                   >
-                    <span className="flex-1 text-left text-[15px] leading-5">{opt.text}</span>
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] font-display text-[15px] font-extrabold ${
+                        answered && isRight
+                          ? 'bg-indigo text-cream'
+                          : answered && isPicked && !isRight
+                            ? 'bg-navy text-cream'
+                            : 'bg-indigo-soft text-indigo'
+                      }`}
+                    >
+                      {answered && isRight ? '✓' : answered && isPicked && !isRight ? '✕' : letter}
+                    </span>
+                    <span className="flex-1 text-left text-[15px] font-semibold leading-5">{opt.text}</span>
                     {answered && (isRight || isPicked) && (
-                      <span className="text-[12px] font-extrabold">
+                      <span
+                        className={`rounded-pill bg-white/75 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider ${
+                          isRight ? 'text-indigo' : 'text-navy'
+                        }`}
+                      >
                         {isRight ? 'TAMA' : 'MALI'}
                       </span>
                     )}

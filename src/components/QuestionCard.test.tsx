@@ -177,4 +177,44 @@ describe('QuestionCard answer feedback states', () => {
       }
     }
   })
+
+  it('displays the skillTested pill and advances once when Next is clicked early', () => {
+    const onResolve = vi.fn()
+    const onAdvance = vi.fn()
+
+    act(() => {
+      root.render(
+        <QuestionCard
+          question={testQuestion}
+          index={0}
+          total={5}
+          onResolve={onResolve}
+          onAdvance={onAdvance}
+        />,
+      )
+    })
+
+    expect(container.textContent).toContain(testQuestion.skillTested)
+
+    const buttons = container.querySelectorAll<HTMLButtonElement>('button.option-btn')
+    act(() => {
+      buttons[0]?.click()
+    })
+
+    const nextBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Next'),
+    )
+    expect(nextBtn).toBeTruthy()
+
+    act(() => {
+      nextBtn?.click()
+    })
+    expect(onAdvance).toHaveBeenCalledTimes(1)
+
+    // Advancing timers later must NOT double-fire onAdvance
+    act(() => {
+      vi.advanceTimersByTime(3000)
+    })
+    expect(onAdvance).toHaveBeenCalledTimes(1)
+  })
 })
