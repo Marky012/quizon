@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
 import { PupAvatar } from '@/components/PupAvatar'
+import { PawGlyph } from '@/components/LessonParts'
 import { Sheet } from '@/components/Sheet'
 import { StateFeedback } from '@/components/StateFeedback'
 import { SKILL_BY_ID } from '@/content/manifest'
@@ -35,16 +36,24 @@ export function SessionHintSheet({
     <Sheet open={open} onClose={onClose} title="Pup Helper Hint">
       {stepRevealed && hintText ? (
         <div className="flex flex-col gap-4">
-          <div className="rounded-[18px] border-2 border-turquoise bg-turquoise-soft p-4 text-indigo">
-            <p className="text-[12px] font-extrabold uppercase tracking-wider text-navy/80">
-              Pup Hint
-            </p>
-            <p className="mt-1 text-[16px] font-semibold leading-6">{hintText}</p>
+          <div className="card-cream flex items-start gap-3 rounded-[20px] border-2 border-turquoise p-4 text-indigo">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-turquoise text-on-turquoise shadow-xs"
+            >
+              <PawGlyph className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <span className="inline-block rounded-pill bg-turquoise-soft px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo">
+                Pup Hint
+              </span>
+              <p className="mt-1.5 text-[16px] font-semibold leading-6">{hintText}</p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="btn-chunky w-full bg-turquoise py-3 text-on-turquoise"
+            className="btn-chunky min-h-[52px] w-full bg-turquoise py-3 text-on-turquoise"
           >
             Back to mission
           </button>
@@ -85,11 +94,16 @@ export function SessionHintSheet({
         />
       ) : (
         <div className="flex flex-col gap-3">
-          <p className="text-[14px] leading-5 text-navy">
-            Pick an activated pup helper to get a clue ({hintsRemaining} hint
-            {hintsRemaining === 1 ? '' : 's'} left in this activity):
-          </p>
-          <ul className="grid grid-cols-2 gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[14px] font-semibold leading-5 text-navy">
+              Pick an activated pup helper to get a clue.
+            </p>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-yellow px-2.5 py-1 text-[12px] font-extrabold text-indigo tabular-nums">
+              <PawGlyph className="h-3.5 w-3.5" />
+              {hintsRemaining} hint{hintsRemaining === 1 ? '' : 's'} left
+            </span>
+          </div>
+          <ul className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2">
             {activatedSkills.map((skill) => {
               const s = SKILL_BY_ID[skill.id] ?? skill
               return (
@@ -97,9 +111,11 @@ export function SessionHintSheet({
                   <button
                     type="button"
                     onClick={() => onUseHint(s.id)}
-                    className="flex w-full items-center gap-2.5 rounded-[18px] bg-indigo-soft/60 p-2.5 text-left transition-transform hover:-translate-y-0.5 hover:bg-turquoise-soft active:scale-[0.98]"
+                    className="card-cream flex min-h-[64px] w-full items-center gap-2.5 rounded-[18px] border-2 border-transparent p-2.5 text-left transition-transform hover:-translate-y-0.5 hover:border-turquoise active:scale-[0.98]"
                   >
-                    <PupAvatar pup={s.pup} size={48} plain />
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-turquoise-soft">
+                      <PupAvatar pup={s.pup} size={44} plain />
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-display text-[16px] font-bold leading-5 text-indigo">
                         {s.pup.name}
