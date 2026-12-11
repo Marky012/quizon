@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ScreenFrame, useBack } from '@/components/ScreenFrame'
+import { ConfettiBurst } from '@/components/ConfettiBurst'
 import { QuestionCard } from '@/components/QuestionCard'
 import { PupAvatar } from '@/components/PupAvatar'
-import { TeacherNote, StarGlyph } from '@/components/LessonParts'
+import { CheckGlyph, TeacherNote, StarGlyph } from '@/components/LessonParts'
 import { SKILL_BY_ID } from '@/content/manifest'
 import { SPECIES_NAME } from '@/content/schemas'
 import { getPreTest } from '@/content/questions'
@@ -37,6 +38,7 @@ export function PreTest() {
 
   const [index, setIndex] = useState(0)
   const [correct, setCorrect] = useState(0)
+  const [outcomes, setOutcomes] = useState<('correct' | 'wrong')[]>([])
   // Ref guarantees immediate, non-stale score tracking across timer closures:
   const correctRef = useRef(0)
 
@@ -80,6 +82,7 @@ export function PreTest() {
   const resetCheck = () => {
     correctRef.current = 0
     setCorrect(0)
+    setOutcomes([])
     setIndex(0)
     setDone(false)
     setEarned(false)
@@ -121,8 +124,8 @@ export function PreTest() {
         <div className="flex flex-col items-center gap-5 py-4 text-center">
           {/* CELEBRATION / RESULT CARD */}
           <div
-            className={`school-card halo-center relative flex w-full max-w-md flex-col items-center rounded-[26px] p-6 text-cream shadow-xl ${
-              isPerfect ? 'border-2 border-lime/40' : 'border border-white/15'
+            className={`hero-surface relative flex w-full max-w-md flex-col items-center rounded-[26px] p-6 text-cream shadow-xl ${
+              isPerfect ? 'ring-2 ring-lime/55' : 'ring-1 ring-white/20'
             }`}
             style={{ '--skill-accent': glow } as CSSProperties}
           >
@@ -151,7 +154,9 @@ export function PreTest() {
                 {isPerfect ? (
                   <>
                     <StarGlyph className="h-3.5 w-3.5" />
-                    <span>5 / 5 Perfect Score</span>
+                    <span>
+                      {finalScore} / {total} Perfect Score
+                    </span>
                     <StarGlyph className="h-3.5 w-3.5" />
                   </>
                 ) : (
@@ -227,6 +232,7 @@ export function PreTest() {
             </TeacherNote>
           </div>
         </div>
+        {isPerfect && !reduced && <ConfettiBurst />}
       </ScreenFrame>
     )
   }
@@ -238,34 +244,74 @@ export function PreTest() {
       subtitle={`${correct} correct so far`}
       onBack={back}
       footer={
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 px-4 pb-3">
+        <div className="mx-auto w-full max-w-2xl px-4 pb-2">
           {/* 5-SEGMENT PILL PROGRESS TRACKER */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-navy/70">
-              Progress
-            </span>
-            <span className="text-[12px] font-extrabold text-indigo tabular-nums">
-              Question {index + 1} of {items.length}
-            </span>
-          </div>
-          <div className="flex w-full gap-1.5" role="progressbar" aria-valuenow={index} aria-valuemin={0} aria-valuemax={items.length} aria-label="Pre-test progress">
-            {items.map((_, i) => (
-              <span
-                key={i}
-                className={`h-2.5 flex-1 rounded-full transition-all duration-300 ${
-                  i < index
-                    ? 'bg-lime'
-                    : i === index
-                      ? 'bg-turquoise ring-2 ring-turquoise/40 shadow-sm'
-                      : 'bg-indigo/15'
-                }`}
-              />
-            ))}
+          <div className="flex flex-col gap-2 rounded-[18px] bg-cream/95 px-3.5 py-2.5 shadow-sm ring-1 ring-indigo/10">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 text-[12px] font-extrabold uppercase tracking-wider text-navy/70">
+                <CheckGlyph className="h-3.5 w-3.5 text-indigo" />
+                Skill Check Progress
+              </span>
+              <span className="text-[12px] font-extrabold text-indigo tabular-nums">
+                Question {index + 1} of {items.length}
+              </span>
+            </div>
+            <div
+              className="flex w-full gap-1.5"
+              role="progressbar"
+              aria-valuenow={index}
+              aria-valuemin={0}
+              aria-valuemax={items.length}
+              aria-label="Pre-test progress"
+            >
+              {items.map((_, i) => {
+                const outcome = outcomes[i]
+                return (
+                  <span
+                    key={i}
+                    className={`h-2.5 flex-1 rounded-full transition-all duration-300 ${
+                      outcome === 'correct'
+                        ? 'bg-lime'
+                        : outcome === 'wrong'
+                          ? 'bg-coral'
+                          : i === index
+                            ? 'bg-turquoise ring-2 ring-turquoise/40 shadow-sm'
+                            : 'bg-indigo/15'
+                    }`}
+                  />
+                )
+              })}
+            </div>
           </div>
         </div>
       }
     >
       <div className="flex flex-col gap-4">
+        {/* Pup Goal Banner */}
+        <section
+          aria-label="Check goal"
+          className="hero-surface flex items-center gap-3.5 p-3.5 sm:p-4"
+        >
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-white/15 p-1 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.25)]">
+            <PupAvatar pup={skill.pup} size={64} state="happy" plain className="h-full w-full" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="inline-block rounded-pill bg-white/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-yellow">
+              Skill Check
+            </span>
+            <p className="mt-0.5 font-display text-[18px] font-bold leading-5 text-white">
+              Earn {skill.pup.name}!
+            </p>
+            <p className="mt-0.5 text-[12px] font-semibold leading-4 text-cream/85">
+              Get all {total} right to unlock {skill.name} hints — unlimited tries.
+            </p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-white/15 px-3 py-1 font-display text-[14px] font-bold text-cream tabular-nums ring-1 ring-inset ring-white/15">
+            <StarGlyph className="h-3.5 w-3.5 text-yellow" />
+            {correct}/{total}
+          </span>
+        </section>
+
         {question ? (
           <QuestionCard
             key={question.id}
@@ -273,6 +319,7 @@ export function PreTest() {
             index={index}
             total={items.length}
             onResolve={(ok) => {
+              setOutcomes((prev) => [...prev, ok ? 'correct' : 'wrong'])
               if (ok) {
                 correctRef.current += 1
                 setCorrect(correctRef.current)

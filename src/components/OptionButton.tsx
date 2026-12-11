@@ -72,9 +72,9 @@ export function OptionButton({
       /* The letter badge is aria-hidden, so without this a screen reader
          announces four identical buttons with no position at all. */
       aria-label={`${letter}, option ${index + 1}. ${option.text}`}
-      className={`option-btn ${stateClass} flex w-full items-center gap-3 px-4 py-3 text-indigo relative overflow-visible ${
+      className={`option-btn ${stateClass} relative flex min-h-[56px] w-full items-center gap-3 overflow-visible rounded-[18px] px-4 py-3 text-indigo ${
         !disabled ? 'cursor-pointer' : ''
-      } ${multi && state === 'idle' && selected ? 'bg-turquoise-soft' : ''} ${
+      } ${multi && state === 'idle' && selected ? 'bg-turquoise-soft/85 ring-2 ring-turquoise' : ''} ${
         state === 'correct'
           ? 'animate-correct-pop'
           : state === 'incorrect'
@@ -123,24 +123,26 @@ export function OptionButton({
           or navy so the badge still carries the mark without a painted edge. */}
       <span
         aria-hidden="true"
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-[16px] font-extrabold transition-colors ${
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] font-display text-[16px] font-extrabold transition-colors ${
           state === 'correct'
             ? 'bg-indigo text-cream animate-badge-pop shadow-sm'
             : state === 'incorrect'
               ? 'bg-navy text-cream animate-badge-wobble shadow-sm'
-              : 'bg-indigo-soft text-indigo'
+              : multi && selected
+                ? 'bg-turquoise text-on-turquoise shadow-sm'
+                : 'bg-indigo-soft text-indigo'
         }`}
       >
         {state === 'correct' ? '✓' : state === 'incorrect' ? '✕' : letter}
       </span>
 
-      <span className="flex-1 text-left leading-6">{option.text}</span>
+      <span className="flex-1 text-left font-semibold leading-6">{option.text}</span>
 
       {/* The third channel in words, so the verdict is readable without
           colour OR without recognising the glyphs. */}
       {state !== 'idle' && (
         <span
-          className={`shrink-0 flex items-center gap-1 text-[13px] font-extrabold tracking-wide ${
+          className={`flex shrink-0 items-center gap-1 rounded-pill bg-white/75 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider shadow-xs ${
             state === 'correct' ? 'text-indigo' : 'text-navy'
           }`}
         >

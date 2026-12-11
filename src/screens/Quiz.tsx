@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { ScreenFrame, ProgressBar } from '@/components/ScreenFrame'
 import { QuestionCard } from '@/components/QuestionCard'
 import { Sheet } from '@/components/Sheet'
+import { StateFeedback } from '@/components/StateFeedback'
 import { PupAvatar } from '@/components/PupAvatar'
 import { SkillSymbol } from '@/components/SkillSymbol'
 import { TeacherNote, BookGlyph, BulbGlyph, LockGlyph, PawGlyph } from '@/components/LessonParts'
@@ -260,25 +261,38 @@ export function Quiz() {
     <ScreenFrame
       title={tier.name}
       subtitle={`${correct} correct so far`}
+      wide
       /* Back goes to the previous screen of this app, falling back to the
          Arena. It used to be a hardcoded navigate('/arena'), which PUSHED - so
          the stack went hub -> quiz -> arena and the Android back gesture from
          the Arena walked straight back into the quiz. See lib/appBack.ts. */
       onBack={back}
       headerRight={
-        <span
-          className={`shrink-0 rounded-pill px-3 py-1 text-[13px] font-extrabold ${hintUnlocked
-              ? 'bg-turquoise text-on-turquoise'
+        <button
+          type="button"
+          onClick={tapHint}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-pill px-3 py-1 text-[13px] font-extrabold transition-transform active:scale-95 ${
+            hintUnlocked
+              ? 'bg-turquoise text-on-turquoise shadow-xs'
               : hintSkillId
-                ? 'bg-navy/20 text-navy line-through'
-                : 'bg-indigo-soft text-indigo'
-            }`}
+                ? 'bg-indigo-soft text-indigo'
+                : 'bg-yellow-soft text-indigo ring-1 ring-yellow/80'
+          }`}
         >
-          {hintSkillId ? '1 hint used' : hintUnlocked ? '1 hint left' : 'Hint locked'}
-        </span>
+          {hintSkillId ? (
+            <PawGlyph className="h-3.5 w-3.5" />
+          ) : hintUnlocked ? (
+            <BulbGlyph className="h-3.5 w-3.5" />
+          ) : (
+            <LockGlyph className="h-3.5 w-3.5" />
+          )}
+          <span className={hintSkillId ? 'line-through' : ''}>
+            {hintSkillId ? '1 hint used' : hintUnlocked ? '1 hint left' : 'Hint locked'}
+          </span>
+        </button>
       }
       footer={
-        <div className="mx-auto w-full max-w-2xl px-4 pb-1">
+        <div className="mx-auto w-full max-w-4xl px-4 pb-1">
           <ProgressBar value={displayIndex} max={questions.length} label="Quiz progress" />
         </div>
       }
@@ -293,87 +307,123 @@ export function Quiz() {
         Skip to the answers
       </a>
 
-      <div className="flex flex-col gap-4">
-        <section className="card-cream relative overflow-hidden p-4 ring-1 ring-indigo/10">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-yellow via-turquoise to-violet" />
-          <div className="mb-3 mt-1 flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 font-display text-[21px] leading-6 text-indigo">
-              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-yellow-soft text-indigo shadow-sm">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start">
+        <section className="card-cream rounded-[24px] p-4 sm:p-5 lg:sticky lg:top-4">
+          <div className="mb-3 flex items-center justify-between gap-2.5 border-b border-navy/10 pb-3">
+            <h2 className="flex min-w-0 items-center gap-2.5 font-display text-[20px] leading-6 text-indigo">
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-yellow text-indigo shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.14)]"
+              >
                 <BookGlyph className="h-5 w-5" />
               </span>
-              {passage?.title ?? 'Story'}
+              <span className="truncate">{passage?.title ?? 'Story'}</span>
             </h2>
-            <span className="shrink-0 rounded-pill bg-indigo-soft px-2.5 py-0.5 text-[12px] font-extrabold text-indigo">
+            <span className="shrink-0 rounded-pill bg-indigo-soft px-2.5 py-1 text-[12px] font-extrabold text-indigo">
               Story {assigned.replace('T', '')} of 6
             </span>
           </div>
           {/* The passage, IN FULL. Never truncated, never behind a "more". */}
-          <div className="passage rounded-[16px] bg-yellow-soft/50 p-3.5 text-indigo">
+          <div className="passage rounded-[18px] border border-indigo/10 bg-[#fffdf7] p-4 text-[15.5px] leading-[1.7] text-indigo sm:text-[16px]">
             {passage ? passage.sentences.join(' ') : 'This story is missing.'}
           </div>
         </section>
 
-        {repairNote && (
-          <p
-            role="status"
-            className="card-cream bg-yellow-soft p-3 text-[15px] leading-6 text-indigo"
-          >
-            {repairNote}
-          </p>
-        )}
-
-        {thin && (
-          <p className="card-cream bg-yellow-soft p-3 text-[15px] leading-6 text-indigo">
-            This story still has fewer questions than the level needs, so this quiz is shorter
-            than {itemCount} items. The education group is still writing them.
-          </p>
-        )}
-
-        {question ? (
-          <div id="answers">
-            <QuestionCard
-              key={question.id}
-              question={question}
-              index={displayIndex}
-              total={questions.length}
-              feedbackMs={ANSWER_FEEDBACK_DELAY}
-              onResolve={onResolve}
-              onAdvance={advance}
+        <div className="flex flex-col gap-4">
+          {repairNote && (
+            <StateFeedback
+              variant="locked"
+              compact
+              badgeLabel="Fresh Start"
+              title="Starting this quiz again"
+              reason={repairNote}
+              reassurance="You have not lost any pups or stars."
             />
-          </div>
-        ) : (
-          <p className="card-cream p-4 text-indigo">
-            No questions for this story yet. The education group is still writing them.
-          </p>
-        )}
+          )}
 
-        {/* The helper button. Never disabled: it explains itself when locked. */}
-        <div className="flex justify-end pt-2">
-          <button
-            type="button"
-            onClick={tapHint}
-            className={`flex h-16 items-center gap-2.5 rounded-full px-5 font-bold shadow-[0_4px_0_0_rgb(26_43_76/0.18)] transition-transform active:scale-95 ${
-              hintUnlocked
-                ? 'animate-pulse-badge bg-turquoise text-on-turquoise ring-2 ring-turquoise/40'
-                : hintSkillId
-                  ? 'bg-indigo-soft text-indigo'
-                  : 'bg-yellow-soft text-indigo ring-2 ring-yellow/60'
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-cream/70 text-indigo shadow-sm"
+          {thin && (
+            <StateFeedback
+              variant="empty"
+              compact
+              badgeLabel="Short Story Set"
+              title={`Under ${itemCount} items`}
+              reason={`This story still has fewer questions than the level needs, so this quiz is shorter than ${itemCount} items. The education group is still writing them.`}
+            />
+          )}
+
+          {question ? (
+            <div id="answers">
+              <QuestionCard
+                key={question.id}
+                question={question}
+                index={displayIndex}
+                total={questions.length}
+                feedbackMs={ANSWER_FEEDBACK_DELAY}
+                onResolve={onResolve}
+                onAdvance={advance}
+              />
+            </div>
+          ) : (
+            <StateFeedback
+              variant="empty"
+              compact
+              title="No questions for this story yet"
+              reason="The education group is still writing items for this passage."
+            />
+          )}
+
+          {/* The helper card. Never disabled: it explains itself when locked. */}
+          <div className="card-cream flex flex-wrap items-center justify-between gap-3 rounded-[20px] p-3.5">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span
+                aria-hidden="true"
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.14)] ${
+                  hintUnlocked
+                    ? 'bg-turquoise text-on-turquoise'
+                    : hintSkillId
+                      ? 'bg-indigo-soft text-indigo'
+                      : 'bg-yellow text-indigo'
+                }`}
+              >
+                {hintSkillId ? (
+                  <PawGlyph className="h-5 w-5" />
+                ) : hintUnlocked ? (
+                  <BulbGlyph className="h-5 w-5" />
+                ) : (
+                  <LockGlyph className="h-5 w-5" />
+                )}
+              </span>
+              <div className="min-w-0">
+                <p className="font-display text-[16px] font-bold leading-5 text-indigo">
+                  {hintUnlocked
+                    ? 'Helper ready!'
+                    : hintSkillId
+                      ? `${hintPup?.name ?? 'Helper'}'s rule unlocked`
+                      : 'Helper locked'}
+                </p>
+                <p className="text-[12px] font-semibold leading-4 text-navy/75">
+                  {hintUnlocked
+                    ? 'Pick an earned pup for a reading tip'
+                    : hintSkillId
+                      ? 'Tap to re-read your hint anytime'
+                      : 'Answer 1 question right to unlock'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={tapHint}
+              className={`btn-chunky shrink-0 px-4 py-2.5 text-[14px] ${
+                hintUnlocked
+                  ? 'animate-pulse-badge bg-turquoise text-on-turquoise'
+                  : hintSkillId
+                    ? 'bg-indigo-soft text-indigo'
+                    : 'bg-yellow text-indigo'
+              }`}
             >
-              {hintSkillId ? (
-                <PawGlyph className="h-5 w-5" />
-              ) : hintUnlocked ? (
-                <BulbGlyph className="h-5 w-5" />
-              ) : (
-                <LockGlyph className="h-5 w-5" />
-              )}
-            </span>
-            <span>{hintUnlocked ? 'Call a helper' : hintSkillId ? 'View helper rule' : 'Hint'}</span>
-          </button>
+              {hintUnlocked ? 'Call a helper' : hintSkillId ? 'View helper rule' : 'How to unlock'}
+            </button>
+          </div>
         </div>
 
         {/* NO TIMER. Not hidden lower down, not behind the debug panel. Absent. */}
@@ -536,13 +586,6 @@ export function Quiz() {
                     onClick={() => choose(skill?.id ?? '')}
                     className="group relative flex h-full w-full flex-col items-center justify-between gap-1.5 overflow-hidden rounded-[20px] bg-cream p-3 pt-3.5 text-center shadow-[0_4px_0_0_rgb(26_43_76/0.14),0_12px_20px_-14px_rgb(26_35_126/0.45)] ring-2 ring-indigo/10 transition-all hover:-translate-y-0.5 hover:ring-turquoise active:translate-y-0 active:scale-[0.98]"
                   >
-                    {/* Top accent bar */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 top-0 h-1.5"
-                      style={{ background: accent } as CSSProperties}
-                    />
-
                     {/* Skill icon badge in top-right */}
                     {skill && (
                       <span

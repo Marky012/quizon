@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ScreenFrame } from '@/components/ScreenFrame'
+import { ConfettiBurst } from '@/components/ConfettiBurst'
 import { PupAvatar } from '@/components/PupAvatar'
 import { SkillSymbol } from '@/components/SkillSymbol'
 import { SyncBadge } from '@/components/SyncBadge'
-import { TeacherNote } from '@/components/LessonParts'
+import { CheckGlyph, StarGlyph, TeacherNote } from '@/components/LessonParts'
 import { SKILLS } from '@/content/manifest'
 import { TIER_ORDER, WORLD, type TierId } from '@/content/world'
 import { attemptsLeft, bestScore, isPassing } from '@/logic/scoring'
 import { play } from '@/lib/audio'
+import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useGameStore } from '@/store/gameStore'
 
 /* ===========================================================================
@@ -38,6 +40,7 @@ export function Result() {
   /* The in-game alias. The full name is on the teacher's dashboard; this is
      the only name the game ever says out loud. */
   const nickname = useGameStore((s) => s.playerNickname)
+  const reduced = useReducedMotion()
 
   /* The celebration fires here and ONLY here.
      Quiz used to play it too as it navigated here, so passing a level played the
@@ -111,30 +114,27 @@ export function Result() {
     >
       <div className="flex flex-col gap-4">
         {/* Indigo hero band. */}
-        <section className="rounded-[24px] bg-indigo p-5 text-center text-cream shadow-[0_20px_34px_-20px_rgb(26_35_126/0.7)]">
-          {/* THE NICKNAME, and this is where the in-game alias earns its
-              place. The full name lives on the teacher's dashboard and never
-              appears in the game; the nickname is the name the app uses when
-              it talks TO the learner, and the result screen is the moment
-              that matters most - it is the one screen where the app is
-              congratulating someone by name.
-
-              IT IS THE NICKNAME and not the full name, deliberately. A game
-              that says "Well done, Maria Santos Reyes" is reading a legal
-              name off a screen; a game that says "Well done, Mia" is talking
-              to a person.
-
-              AND IT ONLY APPEARS ON A PASS. The hero band is the same band
-              that shows "You needed 70%" on a failed attempt, and "Well
-              done" above a failure is a lie the learner would read before
-              they read the score. Teacher Reyes gets the failed attempt
-              instead - warmly, and without the word "done". */}
+        <section className="hero-surface rounded-[26px] p-5 text-center text-cream sm:p-6">
+          <div className="mb-2 flex justify-center">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[12px] font-extrabold uppercase tracking-wider ${
+                passed ? 'bg-lime text-indigo' : 'bg-yellow text-indigo'
+              }`}
+            >
+              {passed ? (
+                <CheckGlyph className="h-3.5 w-3.5" />
+              ) : (
+                <StarGlyph className="h-3.5 w-3.5" />
+              )}
+              {passed ? 'Passed! Level Complete' : 'Keep Practicing'}
+            </span>
+          </div>
           {passed && nickname && (
             <p className="font-display text-[22px] leading-7 text-turquoise">Well done, {nickname}!</p>
           )}
-          <p className="font-display text-[44px] leading-12 tabular-nums">
+          <p className="font-display text-[48px] leading-14 tabular-nums">
             {Math.round(score / 5) * 5}
-            <span className="text-[24px]">%</span>
+            <span className="text-[26px]">%</span>
           </p>
           <p className="text-cream/90">
             {passed
@@ -144,6 +144,38 @@ export function Result() {
                 : 'You needed 70%. Let us look at this together.'}
           </p>
         </section>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="card-cream flex items-center gap-3 rounded-[20px] px-3.5 py-3">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-yellow text-indigo shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.14)]"
+            >
+              <StarGlyph className="h-5 w-5" filled />
+            </span>
+            <div className="min-w-0">
+              <p className="font-display text-[22px] font-bold leading-6 text-indigo tabular-nums">
+                {best}%
+              </p>
+              <p className="truncate text-[12px] font-extrabold text-navy/80">Best Score</p>
+            </div>
+          </div>
+
+          <div className="card-cream flex items-center gap-3 rounded-[20px] px-3.5 py-3">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-turquoise text-on-turquoise shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.14)]"
+            >
+              <CheckGlyph className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-display text-[22px] font-bold leading-6 text-indigo tabular-nums">
+                {state.attempts.length} of 3
+              </p>
+              <p className="truncate text-[12px] font-extrabold text-navy/80">Attempts Used</p>
+            </div>
+          </div>
+        </div>
 
         {passed && nextUnlocked && (
           <TeacherNote emotion="happy" tone="lime">
@@ -170,8 +202,11 @@ export function Result() {
             actively contradicted its own contents, and it sat on the screen a
             struggling learner is most likely to be looking at hard. */}
         {weak.length > 0 && (
-          <section className="card-cream p-4">
-            <h2 className="mb-2 text-[20px] text-indigo">What to practise next</h2>
+          <section className="card-cream rounded-[24px] p-4 sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-2 border-b border-navy/10 pb-2.5">
+              <h2 className="font-display text-[20px] font-bold text-indigo">What to practise next</h2>
+              <span className="text-[12px] font-bold text-navy/70">Tap a skill to review</span>
+            </div>
             <ul className="flex flex-col gap-2">
               {weak.slice(0, 5).map((skill) => {
                 const count = missed[skill.name] ?? 0
@@ -180,12 +215,17 @@ export function Result() {
                     <button
                       type="button"
                       onClick={() => navigate(`/skill/${skill.id}`)}
-                      className="flex w-full items-center gap-2 rounded-[12px] px-3 py-2 text-left transition-colors hover:bg-indigo-soft/60"
+                      className="flex w-full items-center gap-3 rounded-[16px] border border-navy/10 bg-white/70 px-3 py-2.5 text-left transition-colors hover:bg-indigo-soft/45"
                     >
-                      <SkillSymbol id={skill.symbol} size={20} />
-                      <span className="flex-1 font-bold text-indigo">{skill.name}</span>
-                      <span className="text-sm text-navy/80">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-indigo-soft/75">
+                        <SkillSymbol id={skill.symbol} size={20} />
+                      </span>
+                      <span className="min-w-0 flex-1 font-bold text-indigo">{skill.name}</span>
+                      <span className="shrink-0 rounded-pill bg-coral-soft px-2.5 py-0.5 text-[12px] font-extrabold text-navy">
                         {count} {count === 1 ? 'item' : 'items'} to review
+                      </span>
+                      <span aria-hidden="true" className="text-navy/50 font-bold">
+                        ›
                       </span>
                     </button>
                   </li>
@@ -200,7 +240,7 @@ export function Result() {
             const helper = SKILLS.find((s) => s.id === state.hintSkillId)?.pup
             if (!helper) return null
             return (
-              <div className="card-cream flex items-center gap-3 p-3">
+              <div className="card-cream flex items-center gap-3 rounded-[20px] p-3.5">
                 <PupAvatar pup={helper} size={56} state="happy" />
                 <p className="text-[15px] text-indigo">
                   <span className="font-bold">{helper.name}</span> helped you on this attempt.
@@ -209,15 +249,12 @@ export function Result() {
             )
           })()}
 
-        <p className="text-center text-sm text-navy/80">
-          Best so far: {best}%. Attempts used: {state.attempts.length} of 3.
-        </p>
-
         {/* The record travels by itself. The learner does not save a file and
             hand it over; the device sends it to the teacher's dashboard when
             it can. Printing lives in the teacher dashboard, not here. */}
         <SyncBadge className="justify-center text-center" />
       </div>
+      {passed && !reduced && <ConfettiBurst />}
     </ScreenFrame>
   )
 }

@@ -98,6 +98,11 @@ export function QuestionCard({
   // The unmount cleanup. Without it the stale-advance bug above is live.
   useEffect(() => clearAdvance, [clearAdvance])
 
+  function skipPause() {
+    clearAdvance()
+    onAdvanceRef.current()
+  }
+
   const userPicks = verdict ? verdict.selected : selected
 
   function stateFor(i: number): OptionState {
@@ -204,27 +209,31 @@ export function QuestionCard({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <span className="rounded-pill bg-indigo px-3 py-1 text-[12px] font-extrabold tracking-wide text-cream shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="rounded-pill bg-indigo px-3 py-1 text-[12px] font-extrabold tracking-wide text-cream tabular-nums shadow-xs">
           Item {index + 1} of {total}
         </span>
-        <div className="flex gap-1" aria-hidden="true">
-          {Array.from({ length: Math.min(total, 12) }, (_, i) => (
-            <span
-              key={i}
-              className={`h-2 w-2 rounded-full ${
-                i < index ? 'bg-lime' : i === index ? 'bg-turquoise ring-2 ring-turquoise/30' : 'bg-indigo/15'
-              }`}
-            />
-          ))}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {multi && (
+            <span className="rounded-pill bg-yellow-soft px-2.5 py-1 text-[11px] font-extrabold text-indigo">
+              Pick all that fit
+            </span>
+          )}
+          <span className="rounded-pill bg-turquoise-soft px-3 py-1 text-[12px] font-extrabold text-indigo">
+            {question.skillTested}
+          </span>
         </div>
       </div>
 
-      <div className="card-cream relative overflow-hidden px-4 py-4 pl-5 ring-1 ring-indigo/10">
-        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-turquoise to-violet" />
-        <p id="prompt-text" className="text-[20px] leading-7 font-bold text-indigo">
+      <div className="card-cream rounded-[24px] p-4 sm:p-5">
+        <p id="prompt-text" className="font-display text-[19px] font-bold leading-7 text-indigo sm:text-[21px]">
           {question.prompt}
         </p>
+        {multi && !answered && (
+          <p className="mt-1.5 text-[13px] font-semibold text-navy/75">
+            Select every answer that fits, then tap Check my answer.
+          </p>
+        )}
       </div>
 
       <div
@@ -278,27 +287,40 @@ export function QuestionCard({
           >
             {verdict.correct ? (
               <div>
-                <div className="mb-1 flex items-center gap-2">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
                   <span
                     aria-hidden="true"
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lime text-indigo shadow-sm animate-badge-pop"
                   >
                     <CheckGlyph className="h-4 w-4" />
                   </span>
+                  <span className="rounded-pill bg-lime px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider text-indigo">
+                    TAMA
+                  </span>
                   <p className="font-display text-[19px] font-bold leading-6 text-indigo">
                     Correct! That is the right answer.
                   </p>
                 </div>
                 <p className="leading-6 font-medium text-indigo/90">{question.explanation}</p>
+                <button
+                  type="button"
+                  onClick={skipPause}
+                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-pill bg-indigo px-3.5 py-1.5 font-display text-[13px] font-bold text-cream shadow-xs hover:brightness-110"
+                >
+                  Next →
+                </button>
               </div>
             ) : (
               <div>
-                <div className="mb-1 flex items-center gap-2">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
                   <span
                     aria-hidden="true"
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-yellow text-indigo shadow-sm animate-badge-wobble"
                   >
                     <BulbGlyph className="h-4 w-4" />
+                  </span>
+                  <span className="rounded-pill bg-coral-soft px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider text-navy">
+                    MALI
                   </span>
                   <p className="font-display text-[19px] font-bold leading-6 text-indigo">
                     Not quite. Let&apos;s look again.
@@ -316,6 +338,13 @@ export function QuestionCard({
                     {question.explanation}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={skipPause}
+                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-pill bg-indigo px-3.5 py-1.5 font-display text-[13px] font-bold text-cream shadow-xs hover:brightness-110"
+                >
+                  Next →
+                </button>
               </div>
             )}
           </TeacherNote>
