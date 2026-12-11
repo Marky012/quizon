@@ -334,10 +334,15 @@ export function HubFallback() {
                   }
                 >
                   {/* The label sits ABOVE the card, as a sibling of it, and is
-                      therefore outside the card's min-height. */}
-                  <span className="mb-1.5 block text-center font-display text-[17px] leading-5 text-indigo">
-                    <Skeleton w="70%" h={20} radius="title" className="mx-auto" />
-                  </span>
+                      therefore outside the card's min-height. Only the focused
+                      card displays a label placeholder. */}
+                  {active ? (
+                    <span className="mb-1.5 block text-center font-display text-[17px] leading-5 text-indigo">
+                      <Skeleton w="70%" h={20} radius="title" className="mx-auto" />
+                    </span>
+                  ) : (
+                    <span className="mb-1.5 block h-5" />
+                  )}
 
                   <div className="stage-card flex min-h-[var(--card-h)] w-full flex-col items-center gap-3 rounded-[28px] p-4 text-center">
                     <span className="flex min-h-0 flex-1 items-center justify-center">
