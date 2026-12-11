@@ -363,14 +363,16 @@ export function SessionActivity() {
           </section>
 
           {completionResult.levelCompletedNow && rewardPup && (
-            <section className="card-cream border-2 border-lime bg-lime-soft/75 p-4 text-indigo">
-              <div className="flex items-center gap-3">
-                <PupAvatar pup={rewardPup} size={64} plain />
+            <section className="card-cream animate-slide-up rounded-[24px] border-2 border-lime p-4 text-indigo">
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[22px] bg-lime-soft ring-2 ring-cream shadow-[0_10px_20px_-14px_rgb(26_35_126/0.6)]">
+                  <PupAvatar pup={rewardPup} size={64} plain />
+                </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-extrabold uppercase tracking-wider text-navy/75">
+                  <span className="inline-block rounded-pill bg-lime px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo">
                     New Pup Collected!
-                  </p>
-                  <p className="font-display text-[20px] font-bold">{rewardPup.name}</p>
+                  </span>
+                  <p className="mt-1 font-display text-[20px] font-bold leading-6">{rewardPup.name}</p>
                   <p className="text-[14px] leading-5 text-navy">
                     Visit <strong>Pup Collection</strong> to activate {rewardPup.name}&apos;s hint skill!
                   </p>
@@ -432,6 +434,7 @@ export function SessionActivity() {
     <ScreenFrame
       title={stageData.title}
       subtitle={`${summary.locationName} · Step ${stepIndex + 1} of ${totalSteps}`}
+      wide
       onBack={back}
       headerRight={
         canUseHint ? (
@@ -453,7 +456,7 @@ export function SessionActivity() {
         ) : undefined
       }
       footer={
-        <div className="mx-auto w-full max-w-2xl px-4 pb-2">
+        <div className="mx-auto w-full max-w-4xl px-4 pb-2">
           <ProgressBar
             value={stepIndex + 1}
             max={totalSteps}
@@ -466,9 +469,15 @@ export function SessionActivity() {
         {resumedBanner !== null && (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-[18px] border-2 border-turquoise bg-turquoise-soft/80 px-3.5 py-2.5 text-[13px] font-bold text-indigo"
+            className="card-cream mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-2 rounded-[20px] border-2 border-turquoise px-3.5 py-2.5 text-[13.5px] font-bold text-indigo"
           >
-            <span>
+            <span className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] bg-turquoise text-on-turquoise"
+              >
+                <CheckGlyph className="h-4 w-4" />
+              </span>
               We saved your work at Step {resumedBanner} of {totalSteps}.
             </span>
             <div className="flex items-center gap-2">
@@ -486,14 +495,14 @@ export function SessionActivity() {
                   setPurposeTags([])
                   setResumedBanner(null)
                 }}
-                className="rounded-pill bg-white px-2.5 py-1 text-[12px] font-extrabold text-indigo shadow-xs"
+                className="min-h-[36px] rounded-pill bg-indigo-soft px-3 py-1 text-[12px] font-extrabold text-indigo"
               >
                 Start over
               </button>
               <button
                 type="button"
                 onClick={() => setResumedBanner(null)}
-                className="rounded-pill bg-indigo-soft px-2.5 py-1 text-[12px] font-extrabold text-indigo"
+                className="min-h-[36px] rounded-pill bg-turquoise px-3.5 py-1 text-[12px] font-extrabold text-on-turquoise shadow-xs"
               >
                 OK
               </button>
@@ -504,6 +513,8 @@ export function SessionActivity() {
         {currentStep && (
           <SessionStepView
             step={currentStep}
+            stepNumber={stepIndex + 1}
+            totalSteps={totalSteps}
             collectedNewspaperParts={newspaperParts}
             collectedPurposeTags={purposeTags}
             revealedHint={currentStepHintRevealed ? currentStepHintText : null}

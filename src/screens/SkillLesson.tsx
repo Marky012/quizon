@@ -85,45 +85,43 @@ export function SkillLesson() {
       }
     >
       <div className="flex flex-col gap-5 pb-4">
-        {/* STEP TRAIL: 3 sequential steps cleanly aligned on the left */}
-        <div className="flex flex-wrap items-center gap-1.5 px-0.5">
-          <span
-            className={`flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
-              step === 0
-                ? 'bg-indigo text-cream shadow-sm'
-                : 'bg-lime text-on-lime font-extrabold'
-            }`}
-          >
-            <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white/20 text-[9px]">
-              {step > 0 ? <CheckGlyph className="h-2.5 w-2.5" /> : '1'}
-            </span>
-            The Rule
-          </span>
-
-          <span className="h-0.5 w-3 rounded-full bg-navy/20" />
-
-          <span
-            className={`flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${
-              step === 1
-                ? 'bg-indigo text-cream shadow-sm'
-                : 'bg-navy/10 text-navy/60'
-            }`}
-          >
-            <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white/20 text-[9px]">
-              2
-            </span>
-            Example
-          </span>
-
-          <span className="h-0.5 w-3 rounded-full bg-navy/20" />
-
-          <span className="flex h-6 items-center gap-1.5 rounded-full bg-navy/10 px-2.5 text-[11px] font-bold uppercase tracking-wider text-navy/60">
-            <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-navy/10 text-[9px]">
-              3
-            </span>
-            Pre-Test
-          </span>
-        </div>
+        {/* STEP TRAIL: 3 sequential steps, done steps turn lime with a check */}
+        <ol aria-label="Lesson steps" className="flex flex-wrap items-center gap-1.5 px-0.5">
+          {(['The Rule', 'Example', 'Pre-Test'] as const).map((label, idx) => {
+            const done = idx < step
+            const current = idx === step
+            return (
+              <li key={label} className="flex items-center gap-1.5">
+                {idx > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className={`h-1 w-4 rounded-full ${idx <= step ? 'bg-lime' : 'bg-navy/15'}`}
+                  />
+                )}
+                <span
+                  aria-current={current ? 'step' : undefined}
+                  className={`flex h-8 items-center gap-1.5 rounded-pill pl-1 pr-3 text-[12px] font-extrabold tracking-wide transition-colors ${
+                    current
+                      ? 'bg-indigo text-cream shadow-sm'
+                      : done
+                        ? 'bg-lime text-on-lime'
+                        : 'bg-cream/80 text-navy/60 ring-1 ring-navy/10'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-6 w-6 items-center justify-center rounded-full font-display text-[12px] ${
+                      current ? 'bg-yellow text-indigo' : done ? 'bg-white/60' : 'bg-indigo-soft'
+                    }`}
+                  >
+                    {done ? <CheckGlyph className="h-3.5 w-3.5" /> : idx + 1}
+                  </span>
+                  {label}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
 
         {/* HERO RULE CARD: mt-6 headroom ensures the floating pup (-top-11) never collides with or covers the step trail */}
         <section
@@ -183,7 +181,7 @@ export function SkillLesson() {
               )}
             </div>
 
-            <p className="text-[17px] font-medium leading-[25px] text-cream">
+            <p className="rounded-[18px] bg-white/[0.08] p-3.5 text-[17px] font-semibold leading-[26px] text-white ring-1 ring-inset ring-white/15">
               {skill.rule}
             </p>
 
@@ -203,37 +201,49 @@ export function SkillLesson() {
 
         {/* WORKED EXAMPLE (Shown when step >= 1) */}
         {step >= 1 && example && (
-          <section className="card-cream animate-slide-up rounded-[22px] border-2 border-indigo/10 p-5 shadow-sm">
+          <section className="card-cream animate-slide-up rounded-[24px] p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 pb-3">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-indigo text-cream">
-                  <BookGlyph className="h-4 w-4" />
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-yellow text-indigo shadow-[inset_0_-3px_0_0_rgb(0_0_0/0.14)]"
+                >
+                  <BookGlyph className="h-5 w-5" />
                 </span>
-                <h2 className="font-display text-[19px] font-bold text-indigo">
-                  Worked Example
-                </h2>
+                <div className="min-w-0">
+                  <h2 className="font-display text-[20px] font-bold leading-6 text-indigo">
+                    Worked Example
+                  </h2>
+                  <p className="truncate text-[12.5px] font-semibold text-navy/70">{example.title}</p>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1 text-[11px] font-bold">
-                <span className="rounded-pill bg-indigo/10 px-2 py-0.5 text-indigo">
-                  {example.title}
-                </span>
-                <span className="rounded-pill bg-turquoise-soft px-2 py-0.5 text-indigo">
+              <div className="flex flex-wrap gap-1.5 text-[11px] font-extrabold">
+                <span className="rounded-pill bg-turquoise-soft px-2.5 py-1 text-indigo">
                   {example.textType}
                 </span>
-                <span className="rounded-pill bg-yellow-soft px-2 py-0.5 text-indigo">
+                <span className="rounded-pill bg-yellow-soft px-2.5 py-1 text-indigo">
                   to {example.purpose}
                 </span>
               </div>
             </div>
 
-            <div className="passage rounded-[16px] bg-cream/70 p-4 text-[16px] leading-[26px] text-indigo ring-1 ring-navy/10">
+            <div className="passage rounded-[18px] border border-indigo/10 bg-[#fffdf7] p-4 text-[15.5px] leading-[1.7] text-indigo sm:text-[16px]">
               {example.sentences.slice(0, 3).join(' ')}
             </div>
 
-            <p className="mt-3 text-[13px] leading-5 text-navy/80">
-              Notice how the text matches the rule for <span className="font-bold text-indigo">{skill.name}</span>.
-              Use this same strategy when you answer the 5 check questions!
-            </p>
+            <div className="mt-3 flex items-start gap-2.5 rounded-[16px] bg-lime-soft p-3 text-[13.5px] leading-5 text-indigo">
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lime text-indigo"
+              >
+                <CheckGlyph className="h-4 w-4" />
+              </span>
+              <p>
+                Notice how the text matches the rule for{' '}
+                <span className="font-bold">{skill.name}</span>. Use this same strategy when you answer
+                the 5 check questions!
+              </p>
+            </div>
           </section>
         )}
 
