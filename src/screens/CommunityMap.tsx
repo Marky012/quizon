@@ -185,14 +185,6 @@ export function CommunityMap() {
                         {!unlocked && (
                           <LockGlyph className="absolute h-4 w-4 text-indigo drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]" />
                         )}
-                        {done && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute -bottom-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full border-2 border-indigo bg-lime text-indigo"
-                          >
-                            <CheckGlyph className="h-2.5 w-2.5" />
-                          </span>
-                        )}
                       </>
                     ) : (
                       <>
@@ -205,45 +197,39 @@ export function CommunityMap() {
                         {done ? (
                           <CheckGlyph className="relative h-5 w-5" />
                         ) : unlocked ? (
-                          <span className="relative">{summary.id}</span>
+                          <StarGlyph className="relative h-5 w-5" />
                         ) : (
                           <LockGlyph className="relative h-4 w-4" />
                         )}
                       </>
                     )}
 
-                    {/* Number corner chip on badge, completed, and locked pins so level order stays readable */}
-                    {(summary.badgeImage || done || !unlocked) && (
+                    {/* Completed checkmark badge in the top-right corner */}
+                    {done && (
                       <span
                         aria-hidden="true"
-                        className={`absolute -top-1 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full border-2 px-1 font-display text-[10px] font-extrabold leading-none ${
-                          done
-                            ? 'border-indigo bg-lime text-indigo'
-                            : unlocked
-                              ? 'border-indigo bg-yellow text-indigo'
-                              : summary.playable
-                                ? 'border-indigo/65 bg-yellow-soft text-indigo'
-                                : 'border-navy/40 bg-cream text-navy/75'
-                        }`}
+                        data-pin-check
+                        className="absolute -top-1 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 border-indigo bg-lime text-indigo shadow-[0_2px_0_0_rgb(26_43_76/0.28)]"
                       >
-                        {summary.id}
+                        <CheckGlyph className="h-3 w-3" />
                       </span>
                     )}
                   </span>
 
-                  {/* Pin pointer triangle pointing down to the map pad */}
+                  {/* Bottom-center level number badge anchoring the pin above its pad */}
                   <span
                     aria-hidden="true"
-                    className={`-mt-1.5 h-2.5 w-2.5 rotate-45 border-r-[2.5px] border-b-[2.5px] ${
-                      done
-                        ? 'border-indigo bg-lime'
-                        : unlocked
-                          ? 'border-indigo bg-yellow'
-                          : summary.playable
-                            ? 'border-indigo/65 bg-cream'
-                            : 'border-navy/40 bg-cream/95'
+                    data-pin-number
+                    className={`relative z-10 -mt-2.5 flex h-5 min-w-6 items-center justify-center rounded-pill border-2 px-1.5 font-display text-[11px] font-extrabold leading-none tabular-nums shadow-[0_2px_0_0_rgb(26_43_76/0.3)] ${
+                      done || unlocked
+                        ? 'border-indigo bg-yellow text-indigo'
+                        : summary.playable
+                          ? 'border-indigo/70 bg-yellow-soft text-indigo'
+                          : 'border-navy/45 bg-cream text-navy/75'
                     }`}
-                  />
+                  >
+                    {summary.id}
+                  </span>
                 </span>
 
                 {/* Ground anchor on the tan pad: beacon halo + synced shadow */}
