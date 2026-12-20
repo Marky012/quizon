@@ -22,12 +22,11 @@
   <!-- BADGES -->
   <p>
     <img src="https://img.shields.io/badge/version-0.1.0-blue.svg?style=flat-square" alt="Version">
-    <!-- <img src="https://img.shields.io/badge/license-MIT-green.svg?style=flat-square" alt="License"> -->
     <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square" alt="PRs Welcome">
-    <img src="https://img.shields.io/badge/stack-React%2019%20%7C%20Vite%208%20%7C%20TypeScript-informational?style=flat-square" alt="Tech Stack">
-    <img src="https://img.shields.io/badge/PWA--offline--first-blueviolet?style=flat-square" alt="PWA Ready">
-    <img src="https://img.shields.io/badge/tests-251%20passing-success?style=flat-square" alt="Tests">
-    <img src="https://img.shields.io/badge/questions-400%20authored-ff69b4?style=flat-square" alt="Authored Questions">
+    <img src="https://img.shields.io/badge/stack-React%2019.3%20%7C%20Vite%208.3%20%7C%20TypeScript%205.9%20%7C%20Tailwind%20v4-informational?style=flat-square" alt="Tech Stack">
+    <img src="https://img.shields.io/badge/PWA%20%2B%20Android-Capacitor%208-blueviolet?style=flat-square" alt="PWA and Android Ready">
+    <img src="https://img.shields.io/badge/tests-374%20passing%20(30%20suites)-success?style=flat-square" alt="Tests">
+    <img src="https://img.shields.io/badge/content-5%20Missions%20%2B%20400%20Quiz%20Items-ff69b4?style=flat-square" alt="Authored Content">
   </p>
 </div>
 
@@ -46,7 +45,7 @@
 - [<img src="images/icons/browser-ui.svg" width="16" height="16" valign="middle"/> Accessibility](#accessibility)
 - [<img src="images/icons/api-cloud.svg" width="16" height="16" valign="middle"/> Offline & PWA](#offline--pwa)
 - [<img src="images/icons/web-test.svg" width="16" height="16" valign="middle"/> Testing & Quality Gates](#testing--quality-gates)
-- [<img src="images/icons/time-check.svg" width="16" height="16" valign="middle"/> Deployment](#deployment)
+- [<img src="images/icons/time-check.svg" width="16" height="16" valign="middle"/> Deployment & Android APK](#deployment)
 - [<img src="images/icons/road-map-pin.svg" width="16" height="16" valign="middle"/> Roadmap](#roadmap)
 - [<img src="images/icons/apps-add.svg" width="16" height="16" valign="middle"/> Contributing](#contributing)
 
@@ -55,18 +54,39 @@
 <a id="overview"></a>
 ## <img src="images/icons/bullseye-arrow.svg" width="24" height="24" valign="middle"/> Overview
 
-**QuizOn!** is an offline-first, mobile-first gamified learning **Progressive Web App (PWA)** built for Grade 5 learners in Barangay Quezon, Tagbina, Surigao del Sur. It drills the DepEd English competency *"identifying the purpose and important details of informational texts (news, how-to, description, narrative)"* — using **six passages set in the learner's own town**, **eight guided lessons** taught by canine helper companions, and a **three-tier Reading Trail** assessment.
+**QuizOn!** is an offline-first, mobile-first gamified learning **Progressive Web App (PWA)** with a **Capacitor 8 Android shell** (`com.quizon.app`), built for Grade 5 learners in **Barangay Quezon, Tagbina, Surigao del Sur**. It teaches the DepEd English competency *"identifying the purpose and important details of informational texts (news, how-to, description, narrative)"* using:
 
-It runs **entirely in the browser**: no backend, no accounts, no tracking, and no student data leaving the device. Install it once and it keeps working on a phone with no signal — a hard requirement for a rural classroom where connectivity is intermittent at best.
+- **Five playable Community Missions** set at real Barangay Quezon landmarks (guided by **Cardo**), with stops 6–8 staged as *Coming Soon*.
+- **Eight guided reading skills** taught by canine helper companions (**the Woof Pack**) and **Teacher Reyes (*Ma'am*)**.
+- **Six local passages (`T1–T6`)** powering a **three-tier Reading Trail** assessment (20 adaptive items per tier).
+- A **2D Rescue Garage** where learners spend mission coins on workshop themes and decorations.
 
-The learner loop:
+Progress lives **entirely on the learner's device** in `localStorage` (`quizon-game-storage`) with optional one-way teacher sync gated behind a feature flag. Install it once and it keeps working on a phone with no signal — a core requirement for rural classrooms with intermittent connectivity.
+
+The learner journey:
 
 ```
-Boot → Welcome (choose a helper) → Profile (character + nickname) → Intro story
-     → Hub (Stage Carousel + Pup Bench)
-         ├── Woof School      → 8 skills, each taught by a pup → 5-item Pre-Test → 5/5 earns the pup
-         ├── Reading Trail    → 3 tiers × 20 adaptive items → 70% to pass → Result
-         └── Your Record      → mastery per skill, review list, printable report
+Boot Gate (Install offer → Preload bar → Start/Continue)
+  → 7-Stop Onboarding Spine:
+      Welcome (choose helper + install card)
+      → Profile (Girl/Boy character → full name → nickname)
+      → 3-Panel Story Intro (A Storm Over Quezon)
+  → Community Hub (/hub — greeting strip, 4-card carousel, 8-pup grass bench)
+      ├── Community Map (/map → /level/:levelId → /level/:levelId/:stage)
+      │     └── Levels 1–5 playable (Stops 6–8 Coming Soon)
+      │         Discussion → Easy → Medium → Hard (earn coins + unlock pup)
+      ├── Pup Collection (/pups)
+      │     └── Locked → Collected → Active Helper (3/3 quick check → 3 hints/activity)
+      ├── Rescue Garage (/garage)
+      │     └── 6 wall/workshop themes + 12 placeable 2D decorations (17 upgrades)
+      └── Mission Records (/record)
+            └── Filterable All / Missions / Skills, KPI cards, mastery table, sync status
+
+Classic Practice & Cumulative Trail (accessible directly via routes):
+  ├── Woof School (/skills → /skill/:id → /pretest/:id)
+  │     └── 8 skill lessons + 5-item Pre-Tests (5/5 to earn pup)
+  └── Reading Trail (/arena → /quiz/:level → /result/:level)
+        └── 3 tiers × 20 adaptive items → 70% to pass (max 3 attempts)
 ```
 
 ---
@@ -76,85 +96,115 @@ Boot → Welcome (choose a helper) → Profile (character + nickname) → Intro 
 
 | Category | Highlights |
 |----------|------------|
-| <img src="images/icons/api-cloud.svg" width="18" height="18" valign="middle"/> **Offline-First PWA** | ~10 MB precache, service worker with `autoUpdate`, deep links resolve offline. No network needed after the first load |
-| <img src="images/icons/road-map-pin.svg" width="18" height="18" valign="middle"/> **Automatic Teacher Sync** | The learner types a class code once. The device then sends the record to the teacher's dashboard by itself whenever it has a connection - no file, no hand-off, nothing for a child to remember |
-| <img src="images/icons/urban-planning.svg" width="18" height="18" valign="middle"/> **Six Local Passages** | News, how-to, description and narrative set in Barangay Quezon and the Caraga region — *Heavy Rains over Agusan Island*, *Rice Price Drops at the Market*, *How to Plant Rice*, *How to Cook Tinolang Bahay*, *The Agusan River*, *A Night by the Shore* |
-| <img src="images/icons/console-controller.svg" width="18" height="18" valign="middle"/> **The Woof Pack** | 8 reading skills, each taught by a pup whose name starts with the skill's initial — a memory hook, not decoration |
-| <img src="images/icons/features.svg" width="18" height="18" valign="middle"/> **Dual-Gate Assessment** | Pre-Test demands **5/5** to earn a helper (free retries). A Reading Trail tier demands **70% (14/20)**, capped at **3 attempts** so the teacher gets a "needs attention" flag instead of a silent failure |
-| <img src="images/icons/code-window.svg" width="18" height="18" valign="middle"/> **Adaptive Engine** | Miss-weighted question selection (up to **5×** weight on repeated misses) + Fisher-Yates option shuffling that removes positional bias |
-| <img src="images/icons/browser-ui.svg" width="18" height="18" valign="middle"/> **Three-Channel Feedback** | Color **+** icon badge **+** written word (*TAMA* / *MALI*). Color is never the only signal, so color-vision-deficient learners are not excluded |
-| <img src="images/icons/database.svg" width="18" height="18" valign="middle"/> **Progress & Reporting** | Mastery per skill, weakest-skill review list, printable one-page report card, and a one-line status telling the learner whether their teacher has their record yet |
-| <img src="images/icons/web-test.svg" width="18" height="18" valign="middle"/> **Keyboard & Screen Reader Ready** | Roving tabindex, `A–D` / `1–4` answer shortcuts, `radiogroup` roles with live `alert` / `status` regions, `prefers-reduced-motion` support |
-| <img src="images/icons/time-fast.svg" width="18" height="18" valign="middle"/> **Zero Media Overhead** | No video, no audio files. Sound effects are synthesized with the Web Audio API, so the whole app stays under ~10 MB |
+| <img src="images/icons/api-cloud.svg" width="18" height="18" valign="middle"/> **Offline-First PWA & Android** | **~21.3 MB precache across 134 entries** (all lazy route chunks, WebP/PNG/SVG art, fonts, and background music loop), `autoUpdate` service worker, deep-link offline fallback, shipped install icons, and **Capacitor 8** Android wrapper (`com.quizon.app`) |
+| <img src="images/icons/road-map-pin.svg" width="18" height="18" valign="middle"/> **5 Community Missions** | Illustrated Barangay Quezon map with fuzzy search and floating pins: **1. Maricangcang Lake**, **2. Simifru Banana Farm**, **3. Quezon Barangay Hall**, **4. Quezon Tabogs Restaurant**, and **5. Semacio Store** (Stops 6–8 marked *Coming Soon*). Guided by **Cardo** across *Discussion → Easy → Medium → Hard* |
+| <img src="images/icons/console-controller.svg" width="18" height="18" valign="middle"/> **9 Interactive Step Mechanics** | Missions use Zod-validated step types: `briefing`, `single-choice`, `multi-select`, `sort-groups`, `pyramid` (inverted pyramid), `order-rank`, `match-slots`, `two-step-vault`, and `sentence-builder` — with up to **3 pup hints per activity** |
+| <img src="images/icons/urban-planning.svg" width="18" height="18" valign="middle"/> **Six Local Passages (`T1–T6`)** | News, how-to, description, and narrative set in Barangay Quezon and Caraga — *Heavy Rains over Agusan Island*, *Rice Price Drops at the Market*, *How to Plant Rice*, *How to Cook Tinolang Bahay*, *The Agusan River*, and *A Night by the Shore* |
+| <img src="images/icons/features.svg" width="18" height="18" valign="middle"/> **The Woof Pack & Dual Gates** | 8 reading skills taught by pups whose names match each skill's initial letter. **Pre-Test:** `5/5` (unlimited retries). **Pup Activation Check:** `3/3` in Pup Collection. **Reading Trail tier:** `70% (14/20)`, capped at **3 attempts** |
+| <img src="images/icons/apps-add.svg" width="18" height="18" valign="middle"/> **2D Rescue Garage & Coins** | Earn coins across mission stages (`25 / 40 / 50 / 60` + `100` level-complete bonus) and spend them on **6 wall/workshop themes** (including furnished *Honey-Wood*, *Mint Wainscot*, and *Junior Reporter Studio*) and **12 placeable decorations** with per-theme anchors (**17 upgrades total**) |
+| <img src="images/icons/code-window.svg" width="18" height="18" valign="middle"/> **Adaptive Engine** | Mulberry32 seeded PRNG, Fisher-Yates option shuffling (removes positional bias), and miss-weighted question selection (up to **5×** weight on repeated misses) |
+| <img src="images/icons/browser-ui.svg" width="18" height="18" valign="middle"/> **Three-Channel Feedback** | Color **+** icon badge (`✓` / `✕`) **+** written word (*TAMA* / *MALI*) + distractor-specific `errorTag` and Teacher Reyes's rule explanation. Color is never the only signal |
+| <img src="images/icons/database.svg" width="18" height="18" valign="middle"/> **Mission & Reading Records** | Filterable (`All / Missions / Skills`) record view with KPI highlight cards, independent-vs-assisted answer rates, per-skill mastery table, weakest-skill review focus cards, Reading Trail tier history, and teacher sync status |
+| <img src="images/icons/overview.svg" width="18" height="18" valign="middle"/> **Optional Teacher Sync** | Background snapshot sync with 4 triggers (`online`, progress signature, `visibilitychange`, 60 s heartbeat) and single-slot pending storage. Gated behind `FEATURES.teacherSync` in the student UI until the teacher dashboard is rolled out |
+| <img src="images/icons/web-test.svg" width="18" height="18" valign="middle"/> **Accessibility & Ergonomics** | Roving tabindex, `A–D` / `1–4` keyboard shortcuts, `radiogroup` + live `alert`/`status` regions, `MutationObserver` heading focus management, `prefers-reduced-motion` support, and portal `Sheet` drawers with swipe-down dismiss |
+| <img src="images/icons/time-fast.svg" width="18" height="18" valign="middle"/> **Synthesized SFX + Music Loop** | Web Audio API oscillator synthesis for all SFX plus a single ~3.9 MB looping background MP3, controlled by an instant mute toggle in Settings |
 
 ---
 
 <a id="demo--screenshots"></a>
 ## <img src="images/icons/photo-capture.svg" width="24" height="24" valign="middle"/> Demo & Screenshots
 
-<p align="center">
-  <em>Choose your helper — the first screen a learner ever sees</em><br/>
-  <img src="images/screenshots/welcome.png" alt="Welcome screen with helper selection" width="300"/>
-  <br/><br/>
-  <em>The Hub — Stage Carousel and the Pup Bench</em><br/>
-  <img src="images/screenshots/hub.png" alt="Hub screen with stage carousel and pup bench" width="300"/>
-  <br/><br/>
-  <em>Woof School — the eight skill modules</em><br/>
-  <img src="images/screenshots/skills.png" alt="Woof School skill grid" width="300"/>
-  <br/><br/>
-  <em>A teaching screen — rule, real example, then the check</em><br/>
-  <img src="images/screenshots/lesson.png" alt="Skill lesson screen" width="300"/>
-  <br/><br/>
-  <em>Reading Trail — Garden of Words, 20 adaptive items on one assigned story</em><br/>
-  <img src="images/screenshots/quiz.png" alt="Quiz question screen" width="300"/>
-  <br/><br/>
-  <em>Three-channel feedback — the wrong tap shows MALI, and reveals the correct answer</em><br/>
-  <img src="images/screenshots/feedback-wrong.png" alt="Incorrect answer feedback with explanation" width="300"/>
-  <br/><br/>
-  <em>Correct answer feedback</em><br/>
-  <img src="images/screenshots/correct.png" alt="Correct answer feedback" width="300"/>
-  <br/><br/>
-  <em>Your Record — mastery per skill, and what to practise next</em><br/>
-  <img src="images/screenshots/record.png" alt="Reading record screen" width="300"/>
-</p>
+All screenshots below are captured from the running mobile UI (`399 × 866` viewport).
 
-> Screenshots captured from the running app at `390 × 844` (iPhone-class viewport).
+### 1. Boot Gate & Offline Readiness
+
+| First-Visit Offline Offer | Preload Progress & Reading Tips | Start / Continue Gate |
+|:---:|:---:|:---:|
+| <img src="images/screenshots/boot-install.png" alt="First-visit download and play offline prompt" width="240"/> | <img src="images/screenshots/boot-loading.png" alt="Boot preload bar at 93% with reading tip" width="240"/> | <img src="images/screenshots/boot-ready.png" alt="All set start gate with Continue playing button" width="240"/> |
+| *Install once and play with no signal* | *Preloads chunks, art, music, and SW cache* | *Deliberate tap once everything is warm* |
+
+### 2. 7-Stop First-Run Setup — Helper & Profile
+
+| Welcome & Helper Picker | Profile: Character Picker | Profile: Official Full Name | Profile: In-Game Nickname |
+|:---:|:---:|:---:|:---:|
+| <img src="images/screenshots/welcome.png" alt="Welcome screen with glass helper cards and Sequence skill preview" width="200"/> | <img src="images/screenshots/profile-character.png" alt="Profile character picker with Girl and Boy options" width="200"/> | <img src="images/screenshots/profile-fullname.png" alt="Official full name input visible only to teacher" width="200"/> | <img src="images/screenshots/profile-nickname.png" alt="In-game nickname input capped at 12 characters" width="200"/> |
+| *Glass pup cards + skill preview + install CTA* | *Choose Girl or Boy avatar* | *Full name (up to 60 chars, teacher only)* | *Nickname (up to 12 chars, stays on device)* |
+
+### 3. Story Cutscene Intro
+
+| Story 1 of 3 — Tala | Story 2 of 3 — Pipoy | Story 3 of 3 — Max |
+|:---:|:---:|:---:|
+| <img src="images/screenshots/intro-1.png" alt="Intro story panel 1: A Storm Over Quezon" width="240"/> | <img src="images/screenshots/intro-2.png" alt="Intro story panel 2: The Stories Fell Out of Order" width="240"/> | <img src="images/screenshots/intro-3.png" alt="Intro story panel 3: The Woof Pack" width="240"/> |
+| *A Storm Over Quezon* | *The Stories Fell Out of Order* | *The Woof Pack* |
+
+### 4. Hub Carousel & Woof School
+
+| Hub — Stage 1 (Woof School) | Hub — Stage 2 (Reading Trail) | Hub — Stage 3 (Your Record) | Woof School — 8 Skills |
+|:---:|:---:|:---:|:---:|
+| <img src="images/screenshots/hub.png" alt="Hub carousel showing Woof School and the 8-pup grass bench" width="200"/> | <img src="images/screenshots/hub-trail.png" alt="Hub carousel showing Reading Trail card" width="200"/> | <img src="images/screenshots/hub-record.png" alt="Hub carousel showing Your Record card" width="200"/> | <img src="images/screenshots/skills.png" alt="Woof School 8-skill grid with pup badges" width="200"/> |
+| *Greeting strip + stage card + pup bench* | *Reading Trail progress & CTA* | *Your Record progress & CTA* | *Expandable skill cards with completion chips* |
+
+### 5. Guided Lesson & Three-Channel Skill Check
+
+| Skill Lesson — Core Rule | Worked Example | Correct Feedback (`TAMA`) | Wrong Feedback (`MALI` + Rule) |
+|:---:|:---:|:---:|:---:|
+| <img src="images/screenshots/lesson.png" alt="Text Type lesson showing Tala's rule and Teacher Reyes" width="200"/> | <img src="images/screenshots/lesson-example.png" alt="Worked example on Heavy Rains over Agusan Island" width="200"/> | <img src="images/screenshots/correct.png" alt="Correct answer feedback with checkmark, TAMA badge, and Ma'am confirmation" width="200"/> | <img src="images/screenshots/feedback-wrong.png" alt="Incorrect answer feedback with MALI badge, TAMA reveal, and Teacher Reyes rule explanation" width="200"/> |
+| *3-step bar, rule card, quick tip & Ma'am* | *Real Barangay Quezon passage* | *Color + `✓` + `TAMA` + explanation* | *Color + `✕`/`✓` + `MALI`/`TAMA` + Why not* |
+
+### 6. Reading Trail, Adaptive Quiz & Helper Hints
+
+| Reading Trail & Mid-Quiz Resume | Adaptive Quiz (Hint Locked) | Helper Picker Drawer | Helper Rule Tip |
+|:---:|:---:|:---:|:---:|
+| <img src="images/screenshots/arena.png" alt="Reading Trail with mid-quiz resume banner and tier cards" width="200"/> | <img src="images/screenshots/quiz.png" alt="Garden of Words quiz with How to Plant Rice passage" width="200"/> | <img src="images/screenshots/quiz-hint-picker.png" alt="Which helper do you need drawer showing 8 pup cards" width="200"/> | <img src="images/screenshots/quiz-hint-rule.png" alt="Help from Max sheet showing Main Topic tip" width="200"/> |
+| *"You stopped halfway" resume + tier cards* | *20-item quiz on assigned passage `T3`* | *Pick the pup whose skill fits the item* | *Rule reminder, never a direct answer* |
+
+### 7. Reading Record & Settings
+
+| Reading Record — KPIs & Mastery | Reading Record — Tier Scores | Settings |
+|:---:|:---:|:---:|
+| <img src="images/screenshots/record.png" alt="My reading record with KPI cards and 8-skill mastery table" width="240"/> | <img src="images/screenshots/record-levels.png" alt="Reading record tier scores and sync actions" width="240"/> | <img src="images/screenshots/settings.png" alt="Settings screen with online badge, sound, motion, and roadmap" width="240"/> |
+| *Pups earned, avg check, review count & table* | *Easy / Medium / Hard scores + sync CTA* | *Network badge, sound, motion & roadmap* |
+
+> **Note on latest build updates:** The captures above reflect the full UI refresh captured prior to the latest Community Hub expansion. The current `main` branch also includes the redesigned 4-card **Community Hub** carousel (*Community Map*, *Pup Collection*, *Rescue Garage*, *Mission Records*), the interactive **Barangay Quezon Map** with Levels 1–5 (*Maricangcang Lake* through *Semacio Store*), **Pup Collection** 3/3 activation checks, the furnished **2D Rescue Garage**, updated **Mission Records** KPI cards with filter tabs, floating action **Toasts**, and the redesigned **Settings** screen with collapsible roadmap accordion.
 
 ---
 
 <a id="tech-stack"></a>
 ## <img src="images/icons/code-window.svg" width="24" height="24" valign="middle"/> Tech Stack
 
-### <img src="images/icons/browser-ui.svg" width="20" height="20" valign="middle"/> Frontend
-- **React 19** + **TypeScript 5.9** — strict types, no `any` in the content model
-- **Vite 8** — dev server and bundler, one config for dev, build and PWA generation
-- **Tailwind CSS v4** — utility styling on top of a custom CSS design-token layer
-- **React Router 7** — browser router with a **lazy-loaded chunk per route**, each behind its own `Suspense` + error boundary
-- **Zustand 5** — single persisted store, `useShallow` selectors
+### <img src="images/icons/browser-ui.svg" width="20" height="20" valign="middle"/> Frontend & Mobile
+- **React 19.3** + **TypeScript 5.9** — strict types across content schemas, state, and UI
+- **Vite 8.3** — dev server, code-splitting bundler, and PWA build pipeline
+- **Tailwind CSS v4.3** (`@tailwindcss/vite`) — utility styling layered on custom CSS design tokens
+- **React Router 7.18** — clean browser routing with a **lazy-loaded chunk per route**, each inside its own `Suspense` + `ErrorBoundary`
+- **Zustand 5.0** — single persisted store (`quizon-game-storage`) with selector hooks
+- **Capacitor 8.6** — native Android wrapper (`com.quizon.app`) + `@capacitor/assets`
 
 ### <img src="images/icons/database.svg" width="20" height="20" valign="middle"/> Content & Data
-- **Zod 4** — runtime schemas for the skill manifest, question bank and tier definitions. Invalid content fails the build, not the classroom
-- **400 authored questions** (148 core + 84 per tier pool), each distractor carrying a pedagogical `errorTag`
-- **Fisher-Yates shuffle + miss-weighted adaptive selection** — the engine in `src/logic/select.ts`
+- **Zod 4.6** — runtime schemas validating the skill manifest, question bank, tier definitions, and all 9 mission step kinds
+- **5 playable Community Missions** (`src/content/sessions/session1..5.ts`), lazy-loaded per level
+- **400 authored quiz questions** (148 core + 84 per tier pool), every distractor carrying a pedagogical `errorTag`
+- **Fisher-Yates shuffle + miss-weighted adaptive selection** — `src/logic/select.ts`
+- **Fuzzy search** — `src/lib/fuzzySearch.ts` for finding stops on the Community Map
 
 ### <img src="images/icons/api-cloud.svg" width="20" height="20" valign="middle"/> PWA & Offline
 - **vite-plugin-pwa 1.3** + **Workbox** — `generateSW`, `autoUpdate`, `navigateFallback: '/index.html'`
-- Precaches **every** JS/CSS/HTML/SVG/PNG/JPG/WOFF2 chunk — 48 entries, ~10.4 MB
-- **No `includeAssets`** — it and `globPatterns` once listed the same three files, and Workbox rejects a precache manifest with a duplicate URL. The install handler throws, the precache never runs, and the failure is invisible: the worker still activates and the app still works on wifi, but nothing is cached and an offline reload lands on nothing. If you add an asset, check its extension against `globPatterns` first.
-- **Web Audio API** oscillator synthesis for all sound effects — no audio files shipped
+- Precaches **every** JS/CSS/HTML/SVG/PNG/JPG/JPEG/WEBP/WOFF2/ICO/MP3 asset — **134 entries, ~21.3 MB** (`maximumFileSizeToCacheInBytes: 12 MB`)
+- **No `includeAssets`** — kept omitted on purpose so Workbox never encounters duplicate precache URLs (`globPatterns` already covers every file in `public/`)
+- **Web Audio API** oscillator SFX + single looping background MP3 track
 
 ### <img src="images/icons/web-test.svg" width="20" height="20" valign="middle"/> Dev Tools & Testing
-- **Vitest 5** + **jsdom** — 251 automated tests across 12 suites
+- **Vitest 5.0** + **jsdom 30** — **374 automated tests across 30 suites**
 - **Type-check gate** — `npm run build` runs `tsc -b --noEmit` before bundling
-- **Seeded PRNG** (Mulberry32) — reproducible shuffles and reproducible tests
-- **Hidden dev menu** (`/dev`) — every route plus state presets, dropped from production builds by `import.meta.env.DEV`
+- **Seeded PRNG** (Mulberry32) — reproducible shuffles and tests
+- **Compile-time guarded `/dev` menu** — route index + state presets (including auto-applied `everything` preset when `VITE_DEV_MODE=1`), tree-shaken out of the learner build
 
 ---
 
 <a id="quick-start"></a>
 ## <img src="images/icons/time-fast.svg" width="24" height="24" valign="middle"/> Quick Start
 
-Requires **Node.js `^20.19.0 || >=22.12.0`** and npm. Nothing else — there is no backend to install.
+Requires **Node.js `^20.19.0 || >=22.12.0`** and npm (no backend required for local development).
 
 ```bash
 # Clone the repository
@@ -164,155 +214,189 @@ cd quizon
 # Install dependencies
 npm install
 
-# Start the dev server (LAN-reachable, so a real phone on the same wifi can load it)
+# Start the dev server (LAN-reachable so a phone on the same Wi-Fi can load it)
 npm run dev
 # -> http://localhost:8080
 ```
 
 | Script | What it does |
 |--------|--------------|
-| `npm run dev` | Vite dev server on `http://localhost:8080`, exposed on the local network |
-| `npm run build` | Type-check (`tsc -b --noEmit`) then produce the production bundle in `dist/` with the service worker |
-| `npm run preview` | Serve the production build locally on port 8080 |
-| `npm test` | Run the full Vitest suite (12 files, 251 tests) |
-| `npm run test:coverage` | Same suite with coverage reporting |
-| `npm run lint` | ESLint (config pending — see [Roadmap](#roadmap)) |
+| `npm run dev` | Vite dev server on `http://localhost:8080`, exposed on the local network (`host: true`) |
+| `npm run build` | Type-check (`tsc -b --noEmit`) then build the production bundle & service worker into `dist/` |
+| `npm run preview` | Serve the production build locally on port `8080` |
+| `npm test` | Run the full Vitest suite (30 files, 374 tests) |
+| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run test:coverage` | Run Vitest with coverage reporting |
+| `npm run apk` | Build web bundle, run `cap sync android`, and assemble a debug APK (`gradlew assembleDebug`) |
+| `npm run lint` | ESLint (configuration pending — see [Roadmap](#roadmap)) |
 
-> **Tip for testing on a phone:** `npm run dev` binds to the LAN. Open `http://<your-computer-ip>:8080` on any device on the same Wi-Fi to try the real touch layout.
+> **Tip for testing on a phone:** Open `http://<your-computer-ip>:8080` on any device on the same Wi-Fi to inspect touch targets, swipe sheets, and audio.
 
 ---
 
 <a id="game-design--pedagogy"></a>
 ## <img src="images/icons/console-controller.svg" width="24" height="24" valign="middle"/> Game Design & Pedagogy
 
-### The 8 reading skills and their pups
+### Community Map Missions (Levels 1–8)
 
-Every skill is represented by a canine helper. **Each pup's name begins with the initial letter of the skill it teaches** — the mnemonic hook that makes the roster learnable for a Grade 5 reader.
+Each playable level lives at a Barangay Quezon landmark and guides the learner sequentially through **Discussion → Easy → Medium → Hard** with **Cardo** (up to **3 pup hints per activity**, plus independent-vs-assisted tracking):
+
+| Level | Location | Topic | Reward Pup | Status |
+|:---:|----------|-------|------------|:------:|
+| 1 | **Maricangcang Lake** | Main Idea & Inverted Pyramid | Max | Playable |
+| 2 | **Simifru Banana Farm** | News Report & 5W1H | Tala | Playable |
+| 3 | **Quezon Barangay Hall** | Author's Purpose | Pipoy | Playable |
+| 4 | **Quezon Tabogs Restaurant** | Drawing Conclusions | Waffle | Playable |
+| 5 | **Semacio Store** | Making Generalizations | Kobe | Playable |
+| 6 | Community Stop 6 | Session 6 | Scarlett | Coming Soon |
+| 7 | Community Stop 7 | Session 7 | Franky | Coming Soon |
+| 8 | Community Stop 8 | Session 8 | Coco | Coming Soon |
+
+**Coin economy** (`src/logic/sessionProgression.ts`): Discussion `+25` · Easy `+40` · Medium `+50` · Hard `+60` · Level Complete bonus `+100`. Coins unlock **5 paid wall/workshop themes** and **12 placeable 2D decorations** in the **Rescue Garage** (`src/content/garage.ts`).
+
+### The 8 reading skills and the Woof Pack
+
+Each pup's name begins with the initial letter of the skill it teaches — a built-in mnemonic hook:
 
 | # | Skill | Helper | Breed | What the learner practises |
 |---|-------|--------|-------|------------------------------|
-| 1 | Text Type | **Ta**la | Shiba Inu | Recognising what kind of text is being read |
-| 2 | Purpose | **Pi**poy | Basset Hound | Why the text was written |
-| 3 | Main Topic | **Ma**x | Golden Retriever | What the whole text is about |
-| 4 | Key Details | **Ko**be | English Pointer | Which sentences carry the important information |
-| 5 | Sequence | **Sc**arlett | Rough Collie | Putting events in order |
-| 6 | Wh-Questions | **Wa**ffle | Papillon | Finding the answer inside a question |
+| 1 | Text Type | **Ta**la | Shiba Inu | Recognising news, how-to, description, and narrative texts |
+| 2 | Purpose | **Pi**poy | Basset Hound | Identifying why the text was written |
+| 3 | Main Topic | **Ma**x | Golden Retriever | Finding what the whole text is about |
+| 4 | Key Details | **Ko**be | English Pointer | Spotting names, places, dates, and numbers |
+| 5 | Sequence | **Sc**arlett | Rough Collie | Putting steps or events in order |
+| 6 | Wh-Questions | **Wa**ffle | Papillon | Finding who, what, when, where, and why |
 | 7 | Fact or Opinion | **Fr**anky | Pug | Separating verifiable facts from opinions |
-| 8 | Characters | **Co**co | Philippine Aspin | Reading the voices of the people in a story |
+| 8 | Characters | **Co**co | Philippine Aspin | Tracking who is speaking and who is talked about |
 
-`src/content/manifest.ts` is the **single source of truth**. Add or rename a skill there and the lessons, pre-tests, unlock gates, bench and record all follow — boot-time validation fails loudly on duplicate IDs, or if a pup's initial drifts from its skill's name.
+`src/content/manifest.ts` is the **single source of truth** — boot-time Zod validation fails loudly on duplicate IDs or mnemonic drift.
 
-### The dual gate
+### Assessment gates & tunable rules
 
-| Gate | Requirement | Attempts | Why |
-|------|-------------|----------|-----|
-| **Pre-Test** (Woof School) | **5 / 5** — perfection | Free, unlimited retries | Low stakes, concept-scoped. Perfection is achievable and fair for a Grade 5 pupil, and the reward is a lifelong companion |
-| **Reading Trail tier** | **70%** (14 / 20) | Max **3** | Cumulative assessment across a whole story. Capped so a struggling learner is flagged for teacher intervention instead of grinding forever |
+| Gate | Requirement | Attempts | Purpose |
+|------|-------------|----------|---------|
+| **Pre-Test** (Woof School) | **5 / 5** | Unlimited free retries | Concept-scoped mastery check per skill |
+| **Pup Activation Check** (Pup Collection) | **3 / 3** | Unlimited free retries | Unlocks a collected pup's active hint badge |
+| **Reading Trail tier** | **70%** (14 / 20) | Max **3** | Cumulative story assessment; flags `needsAttention` if exhausted |
 
-### Tunable rules
-
-All of these live in `src/constants/gameConfig.ts` — one file, no magic numbers in components.
+Key constants in `src/constants/gameConfig.ts` and `src/logic/sessionProgression.ts`:
 
 | Rule | Value |
 |------|-------|
 | `PASSING_SCORE` | `70` |
 | `MAX_ATTEMPTS` | `3` |
-| `PRETEST_QUESTION_COUNT` | `5` |
-| `PRETEST_PASSING_SCORE` | `5` |
-| `HINTS_PER_LEVEL` | `1` (locked until the first correct answer) |
-| `ANSWER_FEEDBACK_DELAY` | `2000 ms` — long enough to read the pedagogical feedback |
-| `QUESTION_HISTORY_LIMIT` | `200` — ring buffer for the adaptive engine |
+| `PRETEST_QUESTION_COUNT` / `PRETEST_PASSING_SCORE` | `5` / `5` |
+| `HINTS_PER_LEVEL` (Reading Trail) | `1` (unlocked after first correct answer) |
+| `SESSION_HINTS_PER_ACTIVITY` (Missions) | `3` |
+| `ANSWER_FEEDBACK_DELAY` | `2000 ms` |
+| `QUESTION_HISTORY_LIMIT` | `200` (ring buffer for adaptive weighting) |
+| `MAX_FULL_NAME` / `MAX_NICKNAME` | `60` / `12` characters |
 
 ### Feedback that teaches
 
-When a pupil taps an option, three channels fire at once — colour, icon badge, and a written word — so the message survives colour blindness, glare and low-end screens. On a wrong tap the app does **not** just mark the answer: it shows the specific `errorTag` written for that distractor, and simultaneously reveals the correct answer.
+Every option tap triggers **three channels at once** — color, icon badge (`✓`/`✕`), and written label (*TAMA*/*MALI*) — alongside the distractor's specific `errorTag` (*Why not*) and the underlying reading rule (*The rule*).
 
 ---
 
 <a id="architecture"></a>
 ## <img src="images/icons/urban-planning.svg" width="24" height="24" valign="middle"/> Architecture
 
-### Routing
+### Routing (18 screens + legacy redirects + guarded `/dev`)
 
-The app is a spine with drill-downs off it. **Boot is the only redirector**, so a returning learner always lands in exactly one place.
+**Boot (`/`) is the only redirector**; every other screen self-guards its own params and displays a reassuring message on bad IDs instead of silently bouncing.
 
 ```
-/  ->  Boot decides  ->  /welcome  ->  /profile  ->  /intro  ->  /hub
-                                                             |
-                        +--------------+-------------+------+----------------+
-                        |              |             |                      |
-                    /skills        /pups         /arena                 /record
-                        |              |             |
-                   /skill/:id   /pretest/:id   /quiz/:level
-                                       |             |
-                                       +----> /result/:level
-```
+/  ->  Boot (download -> preload -> start)  ->  /welcome  ->  /profile  ->  /intro  ->  /hub
+                                                                                          |
+      +------------------+------------------+------------------+------------------+-------+
+      |                  |                  |                  |                  |
+   /map                /pups            /garage            /record            /settings
+      |
+  /level/:levelId
+      |
+  /level/:levelId/:stage   (discussion | easy | medium | hard)
 
-Every screen self-guards its own params: `Quiz` and `Result` render *"no result for that level yet"* for a bad `:level`, and the skill screens render *"that lesson does not exist"* for a bad `:id`. A child who taps a stale link is **told what happened**, not silently redirected. Legacy paths (`/challenges`, `/bantayan`, `/progress`) still redirect to their new homes.
+  Direct skill & trail routes:
+    /skills  ->  /skill/:id  ->  /pretest/:id
+    /arena   ->  /quiz/:level  ->  /result/:level
+
+  Legacy redirects:
+    /challenges -> /map    /bantayan -> /pups    /progress -> /record
+
+  Dev-only (tree-shaken out unless DEV or VITE_DEV_MODE=1):
+    /dev
+```
 
 ### State
 
 A single **Zustand** store persisted to `localStorage` under `quizon-game-storage`:
 
-- Learner identity, player character and nickname (max 12 chars)
-- Per-skill progress: lesson complete, pup earned, pup uses, best pre-test score
-- Per-tier state: assigned story, attempt history, best score, hint usage, `needsAttention`
-- **Active attempts** so a mid-quiz session resumes exactly where it stopped
-- **Atomic writes** — an answer is persisted the moment it is tapped, so closing the browser during the 2-second feedback delay never loses it
+- Learner identity: `playerGender`, `playerFullName` (max 60), `playerNickname` (max 12), `classCode`, `learnerCode`
+- Community Hub progression: `sessionProgress` (per level 1–8), `activeSessionRuns` (mid-activity resume), `pupActivated`, `coins`, `garage` (unlocked/selected wall + unlocked/placed decorations)
+- Woof School & Reading Trail: per-skill completion, pup earned/uses, best pre-test score, tier attempts, assigned stories, active quiz attempt, `needsAttention`, and atomic answer persistence
+- Preferences: `soundEnabled`
 
 ### Content pipeline
 
 ```
-src/content/manifest.ts   → skills, pups, symbols            (single source of truth)
-src/content/texts.ts      → the 6 passages (T1–T6)
-src/content/schemas.ts    → Zod schemas for every question
-src/content/questions.ts  → 148 core questions + 5 pre-test items per skill
+src/content/manifest.ts             → skills, pups, Teacher Reyes (single source of truth)
+src/content/world.ts                → place names, tier metadata, story pool IDs
+src/content/garage.ts               → 6 wall/workshop themes & 12 2D decorations
+src/content/texts.ts                → 6 local passages (T1–T6)
+src/content/schemas.ts              → Zod schemas for questions & manifest
+src/content/questions.ts            → 148 core questions + 5 pre-test items per skill
 src/content/questions{Easy,Medium,Hard}.ts → 84 questions per tier pool
-src/logic/select.ts       → shuffle + remap correctIndex + miss-weighted picking
+src/content/sessions/types.ts       → Zod schemas for all 9 interactive mission step kinds
+src/content/sessions/index.ts       → Level summaries, map coordinates & lazy dynamic loaders
+src/content/sessions/session1..5.ts → Full authored Barangay Quezon missions (Levels 1–5)
+src/logic/select.ts                 → Fisher-Yates shuffle + miss-weighted item selection
+src/logic/sessionProgression.ts     → Unlock rules, coin rewards, completion helpers
 ```
 
-Integrity is enforced by tests: every `skillTested` must match a manifest skill name, every `passageId` must resolve, every distractor must carry an `errorTag`, and every skill must have exactly 5 pre-test items.
-
-### Sync to the teacher's dashboard
-
-The learner types a class code once, in **Settings**. From then on the device sends its record to the teacher's dashboard **by itself**, and the learner never has to save a file or hand anything over.
+### Optional sync to the teacher's dashboard
 
 ```
-src/sync/types.ts     → the wire format (one JSON document, versioned)
-src/sync/payload.ts   → builds it, and the signature that says "is this worth sending?"
-src/sync/storage.ts   → the pending slot and the device id
-src/sync/client.ts    → one POST, with a timeout
-src/sync/manager.ts   → the four triggers: online, progress, foreground, heartbeat
+src/sync/types.ts       → Versioned wire payload schema
+src/sync/payload.ts     → Pure snapshot builder + progress signature gating
+src/sync/storage.ts     → Single pending slot + device ID
+src/sync/client.ts      → Single timeout-guarded POST (12 s abort)
+src/sync/manager.ts     → 4 triggers: online, progress change, foreground, 60 s heartbeat
+src/sync/classCode.ts   → Class code normalization & validation
 ```
 
-Four things make this safe in a classroom where nothing has a data plan:
-
-- **The payload is a full snapshot, not a delta.** A lost request costs nothing — the next one carries everything, so there is no queue to drain and no order to respect.
-- **The pending slot is one slot, not a queue.** The newest snapshot replaces the old one. A failed send leaves the learner's work on the device, and the next trigger tries again.
-- **The progress signature gates the traffic.** It moves on milestones and every ten answers, not on every tap, so a class of thirty children on one hotspot does not saturate it.
-- **The feature is off when it is not configured.** With no `VITE_SYNC_ENDPOINT` in the build, the app never touches the network and the game behaves exactly as it always did.
-
-**Privacy:** the only identifier that travels is the anonymous learner code. The nickname and the player gender are never in the payload, and there is a test that says so.
-
----
+- **Feature gate:** `FEATURES.teacherSync` in `src/constants/features.ts` controls whether the class-code linking UI is shown in Settings and Record (currently `false` while the teacher dashboard rollout is finalized).
+- **Three `VITE_SYNC_ENDPOINT` build states:**
+  - *Set to a URL* → posts snapshots to that endpoint.
+  - *Explicitly empty (`VITE_SYNC_ENDPOINT=`)* → disables network sync completely (recommended for devmode/demo builds).
+  - *Unset* → falls back to the built-in default endpoint defined in `src/sync/client.ts`.
+- **Privacy:** snapshots carry `learnerCode` and `fullName` (normalized, max 60 chars) for teacher identification; `playerNickname` and `playerGender` never leave the device.
+- **Resilience:** full-snapshot, single-slot design — lost requests cost nothing because the next successful send carries the full current state.
 
 ### Project layout
 
 ```
 quizon/
-├── index.html              # HTML entry, PWA meta, font preloads
-├── vite.config.ts          # Vite 8 + Tailwind 4 + PWA manifest + @ alias
-├── src/
-│   ├── screens/            # 14 screens, one lazy chunk each
-│   ├── components/         # reusable UI (ScreenFrame, OptionButton, QuestionCard…)
-│   ├── content/            # the manifest, passages, question bank, Zod schemas
-│   ├── logic/              # attempt state machine, scoring, adaptive selection
-│   ├── store/              # the persisted Zustand store
-│   ├── sync/               # the teacher sync: payload, queue, client, manager
-│   ├── lib/                # audio synthesis, back navigation, seeded random
-│   └── dev/                # /dev route index + state presets (DEV only)
-├── images/                 # README icons and screenshots
-└── public/assets/          # app art: brand, pups, world, levels
+├── index.html                  # HTML entry, PWA meta, font preloads
+├── vite.config.ts              # Vite 8 + Tailwind 4 + Workbox PWA + @ alias
+├── vitest.config.ts            # Vitest 5 + jsdom config
+├── capacitor.config.ts         # Capacitor 8 Android config (com.quizon.app)
+├── netlify.toml                # Netlify build, SPA rewrite & cache headers
+├── render.yaml                 # Render Blueprint (student + devmode static sites)
+├── .node-version               # Node 22 pin for cloud builds
+├── android/                    # Native Android project (built via npm run apk)
+├── assets/                     # Capacitor icon & splash source images
+├── images/                     # README icons and mobile UI screenshots
+├── public/assets/              # Runtime art: brand, pups, world, quest, music, icons
+└── src/
+    ├── screens/                # 18 lazy-loaded screens
+    ├── components/             # Shared UI + components/session/ mission views
+    ├── constants/              # features.ts, gameConfig.ts, onboarding.ts
+    ├── content/                # manifest, world, garage, texts, questions, sessions/
+    ├── logic/                  # attempt, scoring, select, sessionProgression
+    ├── store/                  # Zustand persisted store (gameStore.ts)
+    ├── sync/                   # Optional teacher snapshot sync subsystem
+    ├── lib/                    # audio, appBack, fuzzySearch, install, preload, random
+    └── dev/                    # /dev route index + auto-seeding presets (DEV only)
 ```
 
 ---
@@ -320,15 +404,12 @@ quizon/
 <a id="accessibility"></a>
 ## <img src="images/icons/browser-ui.svg" width="24" height="24" valign="middle"/> Accessibility
 
-Built to be usable by the whole class, not just the fast readers.
-
-- **Never colour alone** — every option state carries a colour, an icon badge (`✓` / `✕` / letter) *and* a written word (*TAMA* / *MALI*)
-- **Roving tabindex** — arrow keys move between options; one tab stop per question
-- **Direct keyboard answering** — press `1`–`4` or `A`–`D` to answer immediately
-- **Screen reader support** — `role="radiogroup"` / `role="radio"` with live `aria-checked`; wrong answers announce through an assertive `role="alert"` so the teaching tag is read out, right answers through a polite `role="status"`
-- **Reduced motion** — `prefers-reduced-motion` disables bounces, pulses and shakes, including the confetti burst
-- **Touch ergonomics** — 14 px minimum type, 48–56 px minimum touch targets, 16 px minimum text spacing
-- **Focus management** — on every navigation, focus moves to the new screen's heading, so a screen reader reads the new screen instead of continuing from a link that no longer exists
+- **Never color alone** — every option carries color, an icon badge (`✓` / `✕` / letter), *and* written feedback (*TAMA* / *MALI*)
+- **Keyboard friendly** — roving tabindex with arrow keys, plus `1`–`4` or `A`–`D` direct answer shortcuts
+- **Screen reader support** — `role="radiogroup"` / `role="radio"`, assertive `role="alert"` for wrong answers, polite `role="status"` for right answers
+- **Focus management** — `MutationObserver` moves focus to the new screen's `<h1>` after every route transition
+- **Reduced motion** — `prefers-reduced-motion` suppresses animations, bounces, and confetti bursts
+- **Touch ergonomics** — generous tap targets, swipe-down portal `Sheet` drawers, and clear high-contrast cards
 
 ---
 
@@ -338,78 +419,62 @@ Built to be usable by the whole class, not just the fast readers.
 | Property | Value |
 |----------|-------|
 | Strategy | `generateSW` via `vite-plugin-pwa`, `registerType: 'autoUpdate'` |
-| Precache | **48 entries, ~10.4 MB** (`**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2,ico}`) |
-| Navigation fallback | `/index.html` — deep links resolve with no network |
+| Precache | **134 entries, ~21.3 MB** (`**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2,ico,mp3}`) |
+| Navigation fallback | `/index.html` — deep links resolve offline |
 | Runtime cache | `NetworkFirst` for documents, `CacheFirst` for fonts |
 | Stale cache | `cleanupOutdatedCaches: true` |
-| Data | `localStorage`, plus the optional one-way sync to the teacher's dashboard. No account, and nothing leaves the device unless a class code was entered |
-
-The precache budget matters: the reference app this project was modelled on shipped **142 MB** of lesson video. Replacing that with text rules, real examples and synthesized Web Audio effects brought the whole app to **~10 MB**, so a cheap Android phone precaches in seconds on school Wi-Fi.
+| Install icons | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` |
+| Storage | `localStorage` (`quizon-game-storage`), plus optional one-way teacher sync |
 
 ---
 
 <a id="testing--quality-gates"></a>
 ## <img src="images/icons/web-test.svg" width="24" height="24" valign="middle"/> Testing & Quality Gates
 
-**251 automated tests across 12 suites**, run with `npm test`.
+**374 automated tests across 30 suites**, run via `npm test`:
 
-| Suite | Covers |
-|-------|--------|
-| `QuestionCard.test.tsx` | Correct and incorrect feedback states, all 8 pre-test items |
-| `content.test.ts` | Schemas, option counts, required `errorTag`s, 5 pre-test items per skill |
-| `references.test.ts` | `skillTested` join keys and `passageId` resolution |
-| `scoring.test.ts` | The 70% threshold, attempt counters, review recommendations |
-| `select.test.ts` | Fisher-Yates shuffling, correct-index remapping, adaptive weighting |
-| `attempt.test.ts` | Attempt resumption, atomic answer persistence, state transitions |
-| `gameStore.test.ts` | Hint locks, tier gates, pup rewards |
-| `routeFallback.test.tsx` | Per-route fallbacks, header parity, bad-parameter guards |
-| `onboardingGates.test.tsx` | The first-run spine and its one-way doors |
-| `appBack.test.tsx` | Hierarchical back navigation across deep-linked routes |
-| `pupBench.test.tsx` | Greyscale for unearned pups, live updates |
-| `ConfettiBurst.test.tsx` | Confetti rendering and reduced-motion suppression |
+| Area | Test Suites |
+|------|-------------|
+| **Screens & Onboarding** | `Boot.test.tsx`, `welcomePicker.test.tsx`, `onboardingGates.test.tsx`, `CommunityMap.test.tsx`, `RescueGarage.test.tsx` |
+| **UI Components** | `QuestionCard.test.tsx`, `SessionStepView.test.tsx`, `StageCarousel.test.tsx`, `pupBench.test.tsx`, `routeFallback.test.tsx`, `Sheet.test.tsx`, `Toast.test.tsx`, `NetworkBadge.test.tsx`, `ConfettiBurst.test.tsx` |
+| **Content & Validation** | `content.test.ts`, `references.test.ts`, `sessions.test.ts` |
+| **Logic & Progression** | `attempt.test.ts`, `scoring.test.ts`, `select.test.ts`, `sessionProgression.test.ts` |
+| **Store & Sync** | `gameStore.test.ts`, `sessionStore.test.ts`, `sync.test.ts`, `manager.test.ts` |
+| **Utilities & Dev** | `appBack.test.tsx`, `fuzzySearch.test.ts`, `install.test.ts`, `preload.test.ts`, `bypass.test.ts` |
 
 ```bash
-# The full quality gate
-npm test && npm run build
+# Full quality gate
+npm test -- --run && npm run build
 ```
-
-Both exit `0` with zero warnings.
 
 ---
 
 <a id="deployment"></a>
-## <img src="images/icons/time-check.svg" width="24" height="24" valign="middle"/> Deployment
+## <img src="images/icons/time-check.svg" width="24" height="24" valign="middle"/> Deployment & Android APK
 
-QuizOn! is a **fully static SPA** — any static host works: Vercel, Netlify, Render, GitHub Pages, or a school intranet machine.
+QuizOn! builds as a **fully static SPA** (`dist/`) and includes ready-to-use configs for both **Netlify** (`netlify.toml`) and **Render** (`render.yaml`).
 
-```bash
-npm run build      # -> dist/
-```
+- **Required host rule:** rewrite all unknown paths (`/*`) to `/index.html` (`200`), and serve `/sw.js` and `/index.html` with `Cache-Control: public, max-age=0, must-revalidate` so updates propagate immediately.
+- **Render Blueprint (`render.yaml`):** defines two static sites on `main` — `quizon-student` (learner build) and `quizon-student-devmode` (`VITE_DEV_MODE=1`).
 
-**One required rule:** the host must rewrite all unknown paths to `/index.html`, because the router uses clean URLs (`/hub`, `/quiz/easy`, `/skill/main-topic`). Without that rewrite, a deep link 404s.
+### Devmode build (testers & demos)
 
-```json
-// vercel.json
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
-```
+Setting `VITE_DEV_MODE=1` auto-applies the `everything` preset on launch (onboarding skipped, all 8 lessons/pups earned, Reading Trail tiers pre-answered and passed) and enables `/dev` to switch presets and jump to any screen. The learner build omits this flag, so both the seeder and `/dev` are tree-shaken out.
 
-### Devmode build (testers only)
-
-A second Netlify site (`quizon-student-devmode`) builds the same `main` branch with one extra environment variable:
-
-```
-VITE_DEV_MODE=1
-```
-
-On launch, the devmode build automatically applies the `everything` preset (onboarding skipped, all 8 lessons and pups earned, Easy/Medium/Hard pre-answered and passed, and an active Hard quiz ready to resume) so demo and showcase visitors jump straight into a fully unlocked game. It also exposes `/dev` — a screen index with all state presets for switching states or inspecting edge cases. The learner build does not set the flag, so both the auto-seeder and `/dev` route are tree-shaken out.
-
-Do **not** set `VITE_SYNC_ENDPOINT` on the devmode site; preset progress must never reach the real teacher dashboard.
-
-Local check (PowerShell):
+> **Important:** On any devmode or demo build, explicitly set `VITE_SYNC_ENDPOINT=` (empty) so preset data can never reach a real teacher endpoint.
 
 ```powershell
-$env:VITE_DEV_MODE="1"; npm run build; Remove-Item Env:\VITE_DEV_MODE
-npm run preview   # opens straight into the pre-answered game; /dev switches presets
+# Local devmode preview (PowerShell)
+$env:VITE_DEV_MODE="1"; $env:VITE_SYNC_ENDPOINT=""; npm run build
+Remove-Item Env:\VITE_DEV_MODE, Env:\VITE_SYNC_ENDPOINT
+npm run preview
+```
+
+### Android APK (Capacitor 8)
+
+```bash
+npm run apk
+# Builds dist/, syncs assets into android/, and runs gradlew assembleDebug
 ```
 
 ---
@@ -417,44 +482,33 @@ npm run preview   # opens straight into the pre-answered game; /dev switches pre
 <a id="roadmap"></a>
 ## <img src="images/icons/road-map-pin.svg" width="24" height="24" valign="middle"/> Roadmap
 
-- [ ] Ship the PWA install icons the manifest already points at (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) so the app installs with a proper home-screen icon
-- [ ] Add ESLint + Prettier configuration — the `lint` script is declared, the dependency is not installed yet
-- [ ] More local passages, and a Filipino (Tagalog) narration layer for the passages and feedback
-- [ ] Text-to-speech read-aloud for passages, so pre-readers and screen-reader users get the same content
-- [ ] Show the missed item TEXT on the teacher dashboard, not just the ids
-- [ ] Settings: a text-size control so the text can be resized (Teacher Reyes asked for larger)
-- [ ] Learner profile photo
+- [ ] **Community Missions 6–8** — add authored content for Stops 6–8 (Scarlett, Franky, Coco)
+- [ ] **Open feature flags** (`src/constants/features.ts`) — `teacherSync`, `profileEdit`, and teacher-protected `switchLearner`
+- [ ] **Settings enhancements** — lighter mode toggle, music volume slider, customizable text size, and learner profile photo
+- [ ] **Teacher dashboard insights** — show missed item text (not just IDs) and teacher feedback
+- [ ] **Localization & read-aloud** — Filipino/Taglish narration layer and text-to-speech for passages
+- [ ] **Tooling** — add ESLint + Prettier configuration for the declared `lint` script
 
 ---
 
 <a id="contributing"></a>
 ## <img src="images/icons/apps-add.svg" width="24" height="24" valign="middle"/> Contributing
 
-Issues and pull requests are welcome. The project is a school prototype, so a few ground rules keep it coherent:
-
-1. **Content changes go through `src/content/manifest.ts` and the question files only.** Never hard-code a skill, pup or tier name in a component.
-2. **Every distractor needs an `errorTag`.** A wrong answer that only says "wrong" teaches nothing.
-3. **Run the gate before you push:** `npm test && npm run build`.
-4. **Keep the app offline-capable.** No new runtime dependency may require the network.
-5. **Keep it small.** A child on a low-end phone is the user, not a desktop.
-
-```bash
-git clone https://github.com/Marky012/quizon.git
-cd quizon
-npm install
-npm run dev
-```
+1. **Content stays data-driven:** skills/pups live in `src/content/manifest.ts`, missions in `src/content/sessions/`, and garage upgrades in `src/content/garage.ts`.
+2. **Every distractor needs an `errorTag`** so wrong taps still teach.
+3. **Run the quality gate before pushing:** `npm test -- --run && npm run build`.
+4. **Stay offline-first and lightweight** — assume low-end phones on intermittent school Wi-Fi.
 
 ---
 
 ## <img src="images/icons/overview.svg" width="20" height="20" valign="middle"/> Acknowledgements
 
 - **DepEd English competency** — *Identifying the purpose and important details of informational texts (news, how-to, description, narrative)*, Grade 5
-- **Teacher Reyes** — the virtual classroom teacher in the app. She encourages, explains the rules and congratulates the learner, but never interrupts a quiz
-- The learners, teachers and parents of Barangay Quezon, Tagbina, whose classroom conditions shaped every technical decision in this README
+- **Cardo & Teacher Reyes (*Ma'am*)** — our in-game guides across Barangay Quezon missions, Woof School lessons, and skill checks
+- The learners, teachers, and parents of **Barangay Quezon, Tagbina, Surigao del Sur**
 
 ---
 
 <div align="center">
-  <sub>Built with React, Vite, TypeScript and Tailwind CSS · Runs entirely on the learner's device</sub>
+  <sub>Built with React 19, Vite 8, TypeScript, Tailwind CSS v4, and Capacitor 8 · Offline-first for Grade 5 classrooms</sub>
 </div>

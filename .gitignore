@@ -29,3 +29,18 @@ Thumbs.db
 
 # Local Netlify folder
 .netlify
+
+# Local AI / agent / knowledge-graph folders
+.agent/
+.agents/
+.hermes/
+.opencode/
+AGENTS.md
+graphify-out/
+
+# Internal documentation, prompt files & raw art workfiles
+Documentation/
+*_PROMPTS.txt
+assets/new-assets-raw/
+assets/Friendly Community Character Lineup.png
+assets/Treasure Chest and Achievement Badge.png
